@@ -1,75 +1,171 @@
-# Kartikey Varshney — Portfolio
+# Kartikey Varshney — Developer Portfolio
 
-A black-and-crimson engineering portfolio for [Kartikey Varshney](https://github.com/Kartikey-varshney206). Kartikey’s background-removed portrait is layered over an oversized crimson typographic cover with a multi-plane depth effect, cast shadow, and subtle scroll/pointer parallax; the layout adapts to phones and respects reduced-motion preferences.
+An animated black-and-crimson developer portfolio for [Kartikey Varshney](https://github.com/Kartikey-varshney206) built with **React 19, TypeScript, Vite 7, and Framer Motion**. It features a layered 2.5D hero portrait, a centered interactive **Portfolio CLI** (`kartikey@portfolio:~$`), scroll-triggered text materialization, a curated 10-project archive, and an evidence-linked Skills index.
 
-## Run locally
+No backend, database, API keys, or login credentials are required to run this website.
 
-Use Node.js 22.12+ and pnpm 10.18.0. From the repository root:
+---
 
-```sh
-corepack enable
-pnpm install --frozen-lockfile
+## 1. Prerequisites
+
+Before running the site locally, make sure you have:
+
+- **Git** — [git-scm.com](https://git-scm.com/)
+- **Node.js 22.12+** — check with `node -v` (install from [nodejs.org](https://nodejs.org/))
+- **pnpm 10.x** (recommended) — enable with:
+  ```bash
+  corepack enable
+  ```
+  If `corepack` is unavailable, install `pnpm` globally via npm:
+  ```bash
+  npm install -g pnpm@10.18.0
+  ```
+
+---
+
+## 2. Run on Localhost (Quick Start)
+
+Clone the repository, install dependencies, and start the Vite dev server:
+
+```bash
+git clone https://github.com/Kartikey-varshney206/portfolio.git
+cd portfolio
+pnpm install
 pnpm dev
 ```
 
-Open **http://localhost:3000**. Stop with Ctrl+C. No API keys, database or GitHub/LinkedIn login are required. If Corepack is unavailable, install pnpm with `npm install --global pnpm@10.18.0` first.
+Once started, open your browser and go to:
 
-```sh
-pnpm test:cli       # command grammar, project context and gallery handoff
-pnpm check          # TypeScript validation
-pnpm build          # production bundle in dist/public
-pnpm preview        # serve the production bundle on port 3000
+**http://localhost:3000**
+
+- Any edits you make inside `client/src/` will hot-reload automatically in the browser.
+- Press **`Ctrl + C`** in your terminal to stop the server.
+
+> **Using npm instead of pnpm?** You can also run `npm install` followed by `npm run dev`.
+
+---
+
+## 3. Custom Port & Testing on Your Phone (LAN)
+
+By default, Vite runs strictly on port `3000` (`strictPort: true` in `vite.config.ts`).
+
+### Use a different port (if `3000` is busy)
+
+- **macOS / Linux / Git Bash:**
+  ```bash
+  PORT=5173 pnpm dev
+  ```
+- **Windows PowerShell:**
+  ```powershell
+  $env:PORT=5173; pnpm dev
+  ```
+- **Windows Command Prompt (CMD):**
+  ```cmd
+  set PORT=5173 && pnpm dev
+  ```
+
+Then open **http://localhost:5173** (or whichever port you chose).
+
+### Preview on your phone over the same Wi-Fi
+
+```bash
+pnpm dev:static
 ```
 
-The built site can be served from the root of any static host. Nothing is submitted to a server: terminal commands run only against the profile data, and the contact composer opens an email draft in the visitor’s own mail application.
+This binds the dev server to `0.0.0.0` and prints a **Network** URL (for example, `http://192.168.1.42:3000`) that you can open from your phone or tablet on the same network.
 
-## Portfolio CLI
+---
 
-The terminal sits directly below the hero. Type at the `kartikey@portfolio:~$` prompt, choose **CLI** in the masthead, or open a project card and choose **Explore in CLI**. The card and terminal share a current project. Commands are case-insensitive, and the `Kartikey` prefix is optional. For example:
+## 4. Production Build, Local Preview & Checks
+
+Use these commands from the project root:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts the development server at `http://localhost:3000` |
+| `pnpm dev:static` | Starts the dev server exposed to your local network (`0.0.0.0`) |
+| `pnpm build` | Builds the optimized static production bundle into `dist/public` |
+| `pnpm preview` | Serves the built `dist/public` bundle locally at `http://localhost:3000` |
+| `pnpm check` | Runs TypeScript type-checking (`tsc --noEmit`) |
+| `pnpm test:cli` | Runs all 30 automated unit tests for the Portfolio CLI |
+
+To test the exact production build locally:
+
+```bash
+pnpm build
+pnpm preview
+```
+
+---
+
+## 5. Deploying Online (Optional)
+
+Because the site compiles to a pure static bundle in `dist/public`, you can host it for free on **Vercel**, **Netlify**, or **Cloudflare Pages** directly from this GitHub repository:
+
+- **Framework Preset:** Vite
+- **Build Command:** `pnpm build`
+- **Output Directory:** `dist/public`
+- **Node.js Version:** `22`
+
+---
+
+## 6. Troubleshooting Localhost
+
+- **`Port 3000 is already in use`:** Another local app is using port `3000`. Run on a different port (e.g. `PORT=4000 pnpm dev` on macOS/Linux or `$env:PORT=4000; pnpm dev` in PowerShell).
+- **`pnpm: command not found`:** Run `corepack enable` or `npm install -g pnpm@10.18.0`, then reopen your terminal.
+- **Node version errors:** Run `node -v`. If it is below `22.12.0`, upgrade Node.js to LTS 22+ and re-run `pnpm install`.
+- **Blank page after opening `dist/public/index.html` directly via `file://`:** Modern ES modules require an HTTP server. Always use `pnpm dev` or `pnpm preview` instead of double-clicking `index.html`.
+
+---
+
+## 7. Portfolio CLI Commands
+
+Directly below the hero section is an interactive terminal (`kartikey@portfolio:~$`) with concise summary-and-stack responses, borderless native typing caret, command history (`↑` / `↓`), and `Tab` completion. Commands are case-insensitive and the `Kartikey` prefix is optional:
 
 ```text
-Kartikey projects
-projects vsense
-Kartikey projects this
-this pipeline
-this links
-more about that
+projects                     # List all 10 projects
+projects vsense              # Concise summary + tech stack for VSense
+Kartikey projects this       # Inspect the currently selected project
+this stack                   # Stack only (also: pipeline, languages, rating, credits)
+Kartikey skills              # List all 7 skill domains and stacks
+Kartikey skills XR           # Inspect a specific skill or hardware item (e.g. Arduino UNO Q)
+Kartikey about               # Concise bio and education
+more about that              # Follow up on the current project or profile topic
+search Kotlin                # Search projects and skills by keyword
+pwd / ls / cd / cat          # Browse the virtual portfolio tree (e.g. cd projects/vsense)
+clear / history / help       # Session controls
 ```
 
-You can also browse the portfolio like a small filesystem:
+Everything in the CLI runs locally in memory in the browser; no commands are sent to a server or executed on your computer.
 
-```sh
-pwd                  # /home/kartikey
-ls                   # projects/ and profile documents
-cd ~/projects/vsense
-ls                   # documents available for VSense
-cat PIPELINE.md      # read the documented project architecture
-cat RATING.md        # read the score, rationale and source README
-cd ..                # back to the project directory
-cd ~                 # home
+---
+
+## 8. Project Structure (Where to Edit Content)
+
+```text
+client/
+├── index.html                           # Page metadata and root mount
+├── public/
+│   ├── images/                          # Hero portrait WebPs & project cover art
+│   └── fonts/                           # Self-hosted Anton, Manrope, Caveat, Plex Mono
+└── src/
+    ├── App.tsx                          # Main layout & scroll text materialization
+    ├── index.css                        # Theme tokens, typography & reduced motion
+    ├── cli/
+    │   ├── engine.ts                    # Concise CLI command interpreter
+    │   ├── PortfolioTerminal.tsx        # Terminal UI & keyboard interactions
+    │   └── terminal.css                 # Centered 72vw terminal styling & caret rules
+    ├── data/
+    │   ├── portfolioData.ts             # Profile name, email & social links
+    │   ├── projects.ts                  # 10-project catalog, pinned top 3 & README sorting
+    │   └── readmeReviews.ts             # README evidence scores & rationales
+    └── editorial/
+        ├── Cover.tsx & cover.css        # Hero 2.5D portrait parallax & depth layers
+        ├── Work.tsx & work.css          # Selected work cards, archive & dossier modal
+        ├── Skills.tsx & skillData.ts    # Filterable 7-domain skills section
+        ├── Studio.tsx & studioData.ts   # About, timeline, process, honors & contact
+        ├── Masthead.tsx                 # Top bar & Ctrl+K / Cmd+K quick index
+        └── useScrollMaterialize.ts      # Blur-to-crisp scroll reveal effect
+tests/
+└── portfolio-cli.test.mjs               # Automated CLI unit tests
 ```
-
-These are virtual, read-only files generated from the same catalog as the project cards, not files on the visitor’s computer.
-
-`projects` lists the ten portfolio dossiers. Select a project by name (including spaces), its slug, repository name or displayed number. `this` prints the current dossier: concept, stack, architecture, language composition, available credits and source links. If no project is selected, the CLI offers a choice rather than guessing. `Kartikey about` and `Kartikey skills` explore the profile. Use `search Kotlin` to find projects by technology, or `help` to discover other commands. Results include runnable commands and clickable links, so typing is optional.
-
-The prompt uses the browser’s native blinking insertion caret: typing does not add an input border, and moving the cursor edits at the real insertion point. The prompt and output share one scrollback area. Use the title-bar expand control for a taller terminal or **Read last output** to jump to the start of a long answer. Arrow Up/Down recall commands; Tab helps complete them. `history` lists previous input, and `clear` clears the visible transcript without forgetting the current project. The session exists only in the current page: no command is sent to a server or executed on the operating system.
-
-## How the archive is ordered
-
-The archive covers ten selected projects, not every public repository on the GitHub account. VSense, Campus Connect, and SME Growth Advisor are pinned in that order. The remaining entries are ordered by the evidence in their READMEs: user problem and use case (2 points), technical design (3), reproducibility (3), and validation evidence (2). Ties are resolved by validation evidence, then reproducibility, then title. Scores describe what a reader can learn or attempt to reproduce from the documentation. They are not software benchmarks or ratings of individual contributors. Campus Connect retains its upstream fork credit.
-
-Open any dossier for the reasoning and source, or run `projects 02 rating` in the terminal. `client/src/data/readmeReviews.ts` contains the component scores and source links; the card gallery and CLI share one catalog order. The Skills section connects capabilities to examples, with Arduino UNO Q identified as owner-reported hardware experience rather than a verified deployment.
-
-## Make it yours
-
-- `client/src/editorial/Cover.tsx` and `cover.css`: introduction, background-removed responsive portrait, multi-plane depth parallax, and verified project figures.
-- `client/src/editorial/Work.tsx` and `work.css`: selected projects, archive filters and architecture dialogs. Project jackets are conceptual illustrations, not application screenshots.
-- `client/src/data/projects.ts`: shared dossier catalog for project cards, links and CLI responses.
-- `client/src/cli/`: command interpreter, session state, accessible input, output rendering and terminal styles. `tests/portfolio-cli.test.mjs` exercises the same interpreter used in the browser.
-- `client/src/editorial/Studio.tsx`, `studioData.ts` and `studio.css`: profile, process, honors and contact details. `skillData.ts` holds the skill descriptions and their project evidence.
-- `client/src/editorial/Masthead.tsx`: navigation and searchable section index (`Ctrl+K` / `Cmd+K`).
-- `client/src/index.css`: shared typefaces, colors, responsive frame and reduced-motion behavior.
-- `client/public/images` and `client/public/fonts`: local transparent hero portrait (`kartikey-portrait-960.webp` / `560.webp`), project covers and fonts with license files. Previous hero portraits are not bundled.
-
-Profile facts and honors come from [LinkedIn](https://www.linkedin.com/in/kartikey-varshney-206u/) and the linked [GitHub repositories](https://github.com/Kartikey-varshney206?tab=repositories). Counts and language data are a snapshot from December 1, 2026, not live trackers. Team and fork attribution is shown in the project inspector.
