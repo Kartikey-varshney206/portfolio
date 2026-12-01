@@ -95,22 +95,9 @@
 .st-studio .st-footer>a:first-child{color:var(--st-paper)}
 .st-studio .st-footer>a:last-child{color:var(--st-red)}
 @keyframes st-slide-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@supports(animation-timeline:view()){
- .st-studio .st-reveal{animation:st-entry-up linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
- .st-studio .st-motion-1{animation-name:st-entry-side}
- .st-studio .st-motion-2{animation-name:st-entry-mask}
-}
-@keyframes st-entry-up{from{opacity:.25;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
-@keyframes st-entry-side{from{opacity:.25;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
-@keyframes st-entry-mask{from{opacity:.25;clip-path:inset(0 0 35% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 @media(min-width:1500px){.st-studio .st-about-grid{grid-template-columns:1.05fr 1fr 1fr}.st-studio .st-education,.st-studio .st-process{padding-right:45px}.st-studio .st-process{padding-left:45px}.st-studio .st-signature{padding-inline:45px}}
 @media(max-width:1050px){.st-studio .st-education,.st-studio .st-process{padding-right:20px}.st-studio .st-process{padding-left:20px}.st-studio .st-signature{padding-inline:20px}.st-studio .st-signature blockquote{font-size:clamp(47px,6vw,70px)}.st-studio .st-signature>.st-eyebrow{font-size:7px}.st-studio .st-contact-grid{gap:45px}}
 @media(max-width:760px){.st-studio .st-section-head{gap:15px;align-items:flex-start}.st-studio .st-section-head>:last-child{text-align:right}.st-studio .st-eyebrow{font-size:8px}.st-studio .st-about-grid{grid-template-columns:1fr 1fr}.st-studio .st-education,.st-studio .st-process{padding-top:32px;padding-bottom:30px}.st-studio h2{font-size:47px}.st-studio .st-signature{grid-column:1/-1;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding:28px}.st-studio .st-signature>.st-eyebrow{grid-column:1/-1;font-size:9px}.st-studio .st-signature blockquote{font-size:clamp(58px,10vw,85px);margin:15px 0 20px}.st-studio .st-signature-bottom{align-self:end;padding-bottom:23px}.st-studio .st-signature-bottom>p{margin-bottom:25px}.st-studio .st-achievement-strip{grid-template-columns:repeat(4,1fr)}.st-studio .st-achievement-strip>button{padding:23px 12px}.st-studio .st-achievement-strip>button:nth-child(4){border-right:0}.st-studio .st-achievement-strip button>span{font-size:7px}.st-studio .st-achievement-strip .st-honors-toggle{grid-column:1/-1;text-align:left;border-top:1px solid var(--st-line);padding:15px 0}.st-studio .st-contact-grid{grid-template-columns:1fr;gap:50px;padding-top:35px}.st-studio .st-contact h2{font-size:75px}.st-studio .st-contact-form{max-width:none}.st-studio .st-email-line>a{font-size:17px}.st-studio .st-footer>span{display:none}}
 @media(max-width:470px){.st-studio .st-about-grid{grid-template-columns:1fr}.st-studio .st-education{padding-right:0}.st-studio .st-process{border-left:0;border-top:1px solid var(--st-line);padding:30px 0}.st-studio .st-signature{grid-template-columns:1fr;padding:27px;gap:0}.st-studio .st-signature blockquote{font-size:84px;margin:40px 0 55px}.st-studio .st-signature-bottom{padding-bottom:0}.st-studio .st-signature-name{font-size:35px}.st-studio .st-achievement-strip>button{padding-inline:10px}.st-studio .st-achievement-strip strong{font-size:35px;white-space:nowrap}.st-studio .st-achievement-strip button>span{font-size:6px;letter-spacing:0}.st-studio .st-contact h2{font-size:66px}.st-studio .st-email-line>a{font-size:14px}.st-studio .st-honors-list>li{grid-template-columns:40px 1fr 33px;gap:10px;font-size:11px}.st-studio .st-process-list{margin-top:32px}.st-studio .st-metrics{margin-bottom:7px}}
 @media(prefers-reduced-motion:reduce){.st-studio *,.st-studio *:before,.st-studio *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.st-studio .st-reveal{opacity:1!important;transform:none!important;clip-path:none!important}.st-studio .st-spine:after{transform:scaleY(1)}}
-@supports not (animation-timeline:view()){
- .st-studio .st-reveal.st-visible{animation:st-entry-up .65s ease both}
- .st-studio .st-motion-1.st-visible{animation-name:st-entry-side;animation-duration:.75s}
- .st-studio .st-motion-2.st-visible{animation-name:st-entry-mask;animation-duration:.8s}
-}
 @media(prefers-reduced-motion:reduce){.st-studio .st-reveal.st-visible{animation:none!important}}
