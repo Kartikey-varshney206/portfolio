@@ -1,0 +1,24 @@
+.kv-field-mark {
+  display: block;
+  inline-size: var(--field-mark-width, 140px);
+  block-size: var(--field-mark-height, 50px);
+  max-inline-size: 100%;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .kv-field-mark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-field-mark {
+    animation: none;
+    transition: none;
+  }
+}

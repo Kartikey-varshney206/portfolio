@@ -1,0 +1,97 @@
+.tty {
+  --term-body: #101012;
+  --term-line: #353033;
+  --term-copy: #e2ddd7;
+  --term-muted: #a39c99;
+  --term-accent: #fb7880;
+  background: var(--ink);
+  color: var(--term-copy);
+  border-top: 1px solid var(--line);
+  padding: clamp(44px, 5.5vw, 76px) 0 clamp(52px, 6.5vw, 88px);
+  scroll-margin-top: 5px;
+}
+.tty-caption, .tty-bar, .tty-status { display: flex; align-items: center; }
+.tty-caption, .tty-window { width: min(100%, 72vw); margin-inline: auto; }
+.tty-caption { justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+.tty-caption h2 { display: flex; gap: 18px; align-items: baseline; font: 500 clamp(21px,1.85vw,32px)/1.1 var(--sans); letter-spacing: -.055em; text-transform: uppercase; }
+.tty-caption h2 span, .tty-caption > span { font: 10px/1.4 var(--mono); letter-spacing: .05em; }
+.tty-caption h2 span { color: var(--red); }
+.tty-caption > span { color: var(--term-muted); font-size: 9px; }
+.tty-window { overflow: hidden; border: 1px solid #443d40; border-radius: 8px; background: var(--term-body); box-shadow: 0 28px 70px rgba(0, 0, 0, .55); font: 13px/1.58 var(--mono,monospace); }
+.tty-bar { height: 36px; display: grid; grid-template-columns: 1fr minmax(0,auto) 1fr; gap: 8px; padding: 0 12px; background: #242125; border-bottom: 1px solid var(--term-line); user-select: none; }
+.tty-lamps { display: inline-flex; gap: 6px; }
+.tty-lamps i { width: 8px; height: 8px; background: #5a5357; border-radius: 50%; }
+.tty-lamps i:first-child { background: #d4535b; }
+.tty-lamps i:nth-child(2) { background: #8a7773; }
+.tty-title { display: block; color: #c0b9b6; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: 11px; }
+.tty-title svg { display: inline-block; margin-right: 7px; vertical-align: -.2em; }
+.tty-title > span { color: #887d80; }
+.tty-bar button { justify-self: end; width: 30px; height: 29px; display: grid; place-items: center; border-radius: 3px; color: #b5aaa9; }
+.tty-bar button:hover { background: #373035; color: white; }
+.tty-screen { height: clamp(390px, 54vh, 600px); overflow: auto; padding: clamp(18px,2.2vw,30px); overscroll-behavior-x: contain; overflow-anchor: none; scroll-behavior: auto; scrollbar-color: #605458 var(--term-body); scrollbar-width: thin; cursor: text; }
+.tty-expanded .tty-screen { height: clamp(520px, 74dvh, 860px); }
+.tty-screen:focus-visible { outline-offset: -3px; }
+.tty-motd { margin-bottom: 1.2em; }
+.tty-motd strong { color: #f7f1e9; font-weight: 600; }
+.tty-motd strong > span { color: var(--term-muted); font-weight: 400; }
+.tty-motd p { color: #c4bfbc; }
+.tty-motd p:first-of-type { margin-top: .55em; }
+.tty-motd button, .tty-links :is(button,a), .tty-completions button { color: #f4ddd5; font: inherit; padding: 0; text-decoration: underline; text-decoration-color: #866c67; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.tty-motd button:hover, .tty-links :is(button,a):hover, .tty-completions button:hover { color: var(--term-accent); text-decoration-color: currentColor; }
+.tty-entry { margin: 0 0 1em; }
+.tty-entry:focus-visible { outline: 1px solid #80676b; outline-offset: 3px; }
+.tty-echo, .tty-line { color: #f5f0e9; }
+.tty-echo { margin-bottom: .35em; overflow-wrap: anywhere; }
+.tty-echo code, .tty-block pre { font: inherit; }
+.tty-block pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.tty-block + .tty-block { margin-top: .7em; }
+.tty-block strong { display: block; color: #f3eee7; font: 600 1em/1.58 var(--mono); }
+.tty-error .tty-block strong { color: var(--term-accent); }
+.tty-links, .tty-completions { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 1.15em; row-gap: 2px; }
+.tty-links { font-size: .91em; }
+.tty-links a span { font-size: .8em; }
+.tty-prompt { font-weight: 500; overflow-wrap: anywhere; }
+.tty-user { color: var(--term-accent); }
+.tty-punctuation { color: #8f8687; }
+.tty-path { color: #dad2bf; }
+.tty-dollar { color: #e6e0db; padding-left: .08em; }
+.tty-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .58em; min-width: 0; }
+.tty-line label { max-width: 100%; cursor: text; }
+.tty-editor { flex: 1 1 9ch; min-width: 6ch; position: relative; display: inline-flex; }
+.tty-editor input { background: transparent; color: white; caret-color: #f8e4d8; border: none; outline: none; border-radius: 0; min-width: 0; padding: 0; width: 100%; font: inherit; }
+/* Keep the native insertion caret anchored to the real selection, including during IME input. */
+.tty .tty-line #tty-input,
+.tty .tty-line #tty-input:is(:focus, :focus-visible) {
+  appearance: none; -webkit-appearance: none; border: 0; outline: 0; box-shadow: none;
+  background: transparent; caret-color: #fff0eb;
+}
+/* The terminal keeps its shape while its frame disappears during editing. */
+.tty-window:has(#tty-input:focus) { border-color: transparent; }
+.tty-window:has(#tty-input:focus) :is(.tty-bar,.tty-status) { border-color: transparent; }
+.tty-line:focus-within .tty-dollar { color: var(--term-accent); }
+.tty-submit { display: none; }
+.tty-completions { margin-top: .6em; }
+.tty-status { justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 30px; padding: 5px 14px; border-top: 1px solid #2d282b; background: #171517; font: 10px/1.45 var(--mono); color: #c8c1bd; }
+.tty-status em, .tty-local { color: var(--term-muted); font-style: normal; }
+.tty-status button { font: inherit; padding: 3px 0; color: #d1c4c0; }
+.tty-status button:hover { text-decoration: underline; }
+.tty-sr { position: absolute; white-space: nowrap; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 900px) {
+  .tty-caption, .tty-window { width: min(100%, 88vw); }
+}
+@media (max-width: 650px) {
+  .tty { padding: 28px 0 36px; }
+  .tty-caption, .tty-window { width: 100%; }
+  .tty-caption h2 { gap: 10px; }
+  .tty-window { font-size: 12px; border-radius: 6px; }
+  .tty-bar { padding-inline: 9px; }
+  .tty-title { font-size: 10px; }
+  .tty-screen { height: clamp(340px, 52svh, 460px); }
+  .tty-expanded .tty-screen { height: clamp(420px, 68svh, 620px); }
+  .tty-status { padding: 6px 12px; font-size: 9px; }
+}
+@media (pointer: coarse), (max-width: 650px) {
+  .tty-editor input { font-size: 16px; }
+  .tty-submit { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0; color: var(--term-accent); font: inherit; }
+  .tty-submit:disabled { visibility: hidden; }
+}
