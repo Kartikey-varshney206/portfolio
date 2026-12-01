@@ -25,57 +25,71 @@ const run = (state, raw) => sessionReducer(state, { type: 'run', raw });
 const last = state => state.entries.at(-1).result;
 
 for (const command of ['projects', 'Kartikey projects', '  kArTiKeY   PROJECTS ']) {
-  test(`${command.trim()}: ten discoverable, selectable projects`, () => {
+  test(`${command.trim()}: ten concise projects without link clutter`, () => {
     const result = runCommand(command, null);
+    assert.equal(actions(result).length, 0);
     for (const p of projects) {
       assert.ok(text(result).toLowerCase().includes(p.name.toLowerCase()), p.name);
-      assert.ok(actions(result).some(a => 'command' in a && runCommand(a.command, null).selectedRepo === p.repo), `Selectable: ${p.name}`);
+      assert.ok(text(result).includes(projectSlug(p)), projectSlug(p));
     }
   });
 }
 
-test('namespaced profile commands return real profile and skills', () => {
-  assert.match(text(runCommand('Kartikey about', null)), /Kartikey Varshney/i);
-  assert.match(text(runCommand('Kartikey skills', null)), /computer vision/i);
+test('namespaced profile commands return concise profile and skills without links', () => {
+  const about = runCommand('Kartikey about', null);
+  const skills = runCommand('Kartikey skills', null);
+  assert.match(text(about), /Kartikey Varshney/i);
+  assert.match(text(skills), /computer vision/i);
+  assert.equal(actions(about).length, 0);
+  assert.equal(actions(skills).length, 0);
 });
 
-test('no current project: explain the selection step and do not quietly invent one', () => {
+test('no current project: concise hint and does not quietly invent a selection', () => {
   for (const command of ['this', 'Kartikey projects this', 'more about that']) {
     const r = runCommand(command, null);
     assert.equal(r.selectedRepo, undefined);
+    assert.ok(r.error);
     assert.match(text(r), /project/i);
-    assert.ok(actions(r).some(a => 'command' in a), 'Offers an actionable way forward');
+    assert.equal(actions(r).length, 0);
   }
 });
 
 for (const [i, p] of projects.entries()) {
-  test(`address ${p.name} by display name, repo, slug and gallery number`, () => {
+  test(`address ${p.name} by display name, repo, slug and number with concise summary + stack`, () => {
     for (const target of [p.name, p.repo, projectSlug(p), String(i + 1).padStart(2, '0')]) {
       const r = runCommand(`Kartikey projects ${target}`, null);
       assert.equal(r.selectedRepo, p.repo, target);
-      assert.ok(actions(r).some(a => a.href === github(p)), 'Repository link in full dossier');
+      const output = text(r);
+      assert.ok(output.includes(p.concept), `${target} concept`);
+      assert.ok(output.includes(`Stack: ${p.stack.join(' · ')}`), `${target} stack`);
+      assert.equal(actions(r).length, 0);
+      assert.ok(!output.includes('https://'), `${target} should not print links`);
     }
   });
 }
 
-test('linked workflow: select, inspect current project and drill down with no name repetition', () => {
+test('linked workflow: select, inspect current project and drill down concisely', () => {
   const p = projects[0];
   let s = run(initialSession, `projects ${projectSlug(p)}`);
   for (const cmd of ['this', 'Kartikey projects this', 'more about that']) {
     s = run(s, cmd);
     assert.equal(s.selectedRepo, p.repo);
     const output = text(last(s));
-    for (const detail of [p.name, p.concept, p.stack[0], p.pipeline[0], p.credit]) assert.ok(output.includes(detail), detail);
-    assert.ok(actions(last(s)).some(a => a.href === github(p)));
+    assert.ok(output.includes(p.name));
+    assert.ok(output.includes(p.concept));
+    assert.ok(output.includes(p.stack[0]));
+    assert.equal(actions(last(s)).length, 0);
   }
-  for (const facet of ['stack', 'pipeline', 'languages', 'links', 'credits']) {
+  for (const facet of ['stack', 'pipeline', 'languages', 'links', 'credits', 'rating']) {
     s = run(s, `Kartikey projects this ${facet}`);
     assert.ok(!last(s).error, facet);
+    assert.equal(actions(last(s)).length, 0, facet);
   }
+  assert.ok(text(runCommand(`projects ${projectSlug(p)} links`, null)).includes(github(p)));
 });
 
 test('gallery handoff and direct masthead launch preserve the same active project', () => {
-  const p = projects.find(item => item.repo === "CampusConnect");
+  const p = projects.find(item => item.repo === 'CampusConnect');
   let s = sessionReducer(initialSession, { type: 'select', repo: p.repo });
   s = sessionReducer(s, { type: 'launch' });
   assert.equal(s.focusRequest, 1);
@@ -83,7 +97,8 @@ test('gallery handoff and direct masthead launch preserve the same active projec
   s = sessionReducer(s, { type: 'launch', repo: p.repo });
   assert.equal(s.focusRequest, 2);
   assert.equal(s.entries.at(-1).command, 'Kartikey projects this');
-  assert.ok(text(last(s)).includes(p.credit));
+  assert.ok(text(last(s)).includes(p.concept));
+  assert.ok(text(last(s)).includes(p.stack[0]));
 });
 
 test('ordinary shell operations never silently replace the working project', () => {
@@ -109,35 +124,27 @@ test('completions navigate the namespace, multiword project addresses and facets
   assert.ok(candidates('projects this l').some(c => c.endsWith('languages')));
 });
 
-test('search returns a route into a matching actual project; invalid input is inert', () => {
+test('search returns matching projects with stack and no links; invalid input is inert', () => {
   const result = runCommand('search Kotlin', null);
-  const follow = actions(result).find(a => 'command' in a && runCommand(a.command, null).selectedRepo);
-  assert.ok(follow);
+  assert.ok(!result.error);
+  assert.match(text(result), /VSense/);
+  assert.match(text(result), /Stack:/);
+  assert.equal(actions(result).length, 0);
   const unknown = runCommand('<script>alert(1)</script>', null);
   assert.ok(unknown.error);
-  assert.ok(!actions(unknown).some(a => 'href' in a && a.href.includes('script')));
+  assert.equal(actions(unknown).length, 0);
 });
 
-test('more about that follows a profile/skill topic but this still remembers the selected project', () => {
+test('more about that follows a profile/skill topic while this remembers the selected project', () => {
   let s = run(initialSession, 'projects smart-blind-stick');
   s = run(s, 'Kartikey about');
   s = run(s, 'more about that');
   assert.match(text(last(s)), /SSMRV PU College/);
   s = run(s, 'Kartikey skills');
   s = run(s, 'more about that');
-  assert.match(text(last(s)), /skills \/ project evidence/i);
+  assert.match(text(last(s)), /Stack:/);
   s = run(s, 'Kartikey projects this');
-  assert.equal(last(s).selectedRepo, "blind_stick");
-});
-
-test('clicking a project action in an older transcript entry does not silently point to a new project', () => {
-  let s = run(initialSession, 'projects vsense');
-  const pipeline = actions(last(s)).find(a => a.label === 'Pipeline');
-  assert.ok(pipeline.command);
-  s = run(s, 'projects plattar');
-  s = run(s, pipeline.command);
-  assert.equal(s.selectedRepo, projects[0].repo);
-  assert.ok(text(last(s)).includes(projects[0].pipeline[0]));
+  assert.equal(last(s).selectedRepo, 'blind_stick');
 });
 
 test('virtual hierarchy supports home, dot paths, parents and absolute paths', () => {
@@ -175,7 +182,7 @@ test('virtual hierarchy supports home, dot paths, parents and absolute paths', (
   assert.equal(s.cwd, '~/projects/smart-blind-stick');
 });
 
-test('project docs are discoverable curated evidence and reading never navigates', () => {
+test('project docs are concise and reading never navigates', () => {
   let s = run(initialSession, 'cd projects/vsense');
   s = run(s, 'ls');
   for (const doc of ['README.md', 'SUMMARY.md', 'STACK.md', 'PIPELINE.md', 'LANGUAGES.md', 'LINKS.md', 'CREDITS.md', 'RATING.md']) {
@@ -185,17 +192,18 @@ test('project docs are discoverable curated evidence and reading never navigates
     assert.ok(text(r).length > 0, doc);
     assert.equal(r.selectedRepo, undefined);
     assert.equal(r.cwd, undefined);
+    assert.equal(actions(r).length, 0, doc);
   }
   s = run(s, 'cat README.md');
   assert.ok(text(last(s)).includes(projects[0].concept));
-  assert.ok(text(last(s)).includes(projects[0].credit));
+  assert.ok(text(last(s)).includes(projects[0].stack[0]));
   s = run(s, 'cat stack.md');
   assert.ok(text(last(s)).includes(projects[0].stack[0]));
   s = run(s, 'cat ../plattar/SUMMARY.md');
-  assert.ok(text(last(s)).includes(projects.find(item => item.name === "plattAR").concept));
+  assert.ok(text(last(s)).includes(projects.find(item => item.name === 'plattAR').concept));
   assert.equal(s.cwd, '~/projects/vsense');
   assert.equal(s.selectedRepo, projects[0].repo);
-  for (const [doc, expected] of [['README.md', /virtual tree/], ['about.md', /Kartikey Varshney/], ['skills.md', /skills/i], ['contact.md', /@/]]) {
+  for (const [doc, expected] of [['README.md', /virtual portfolio tree/i], ['about.md', /Kartikey Varshney/], ['skills.md', /skills/i], ['contact.md', /@/]]) {
     const r = runCommand(`cat /home/kartikey/${doc}`, null);
     assert.ok(!r.error, doc);
     assert.match(text(r), expected);
@@ -223,7 +231,7 @@ test('gallery selection, direct launch and contextual dossiers synchronize cwd',
   assert.equal(s.cwd, '~/projects');
   s = run(s, 'projects this');
   assert.equal(s.cwd, '~/projects/vsense');
-  s = sessionReducer(s, { type: 'launch', repo: "plattAR---AR-Menu-Service" });
+  s = sessionReducer(s, { type: 'launch', repo: 'plattAR---AR-Menu-Service' });
   assert.equal(s.cwd, '~/projects/plattar');
   assert.equal(s.entries.at(-1).cwd, '~/projects/vsense');
   assert.equal(sessionReducer(s, { type: 'select', repo: 'not-a-repo' }), s);
@@ -236,17 +244,17 @@ test('entry cwd snapshots survive navigation and gallery changes; clear retains 
   s = run(s, 'cd plattar');
   const snapshots = ['~', '~/projects/vsense', '~/projects/vsense', '~/projects'];
   assert.deepEqual(s.entries.map(entry => entry.cwd), snapshots);
-  s = sessionReducer(s, { type: 'select', repo: "blind_stick" });
+  s = sessionReducer(s, { type: 'select', repo: 'blind_stick' });
   assert.deepEqual(s.entries.map(entry => entry.cwd), snapshots);
   s = run(s, 'clear');
   assert.equal(s.entries.length, 0);
   assert.equal(s.cwd, '~/projects/smart-blind-stick');
-  assert.equal(s.selectedRepo, "blind_stick");
+  assert.equal(s.selectedRepo, 'blind_stick');
   s = run(s, 'pwd');
   assert.equal(s.entries.at(-1).cwd, '~/projects/smart-blind-stick');
 });
 
-test('navigation preserves topic escalation and help explains retained selection', () => {
+test('navigation preserves topic escalation and help explains commands concisely', () => {
   let s = run(initialSession, 'projects vsense');
   s = run(s, 'about');
   s = run(s, 'cd ~');
@@ -260,7 +268,7 @@ test('navigation preserves topic escalation and help explains retained selection
     assert.equal(s.cwd, '~/projects/vsense', command);
     assert.equal(s.selectedRepo, projects[0].repo, command);
   }
-  assert.match(text(runCommand('help shell', null)), /keeps the last selected project/);
+  assert.match(text(runCommand('help shell', null)), /keeps selection/);
   assert.match(text(runCommand('help', null)), /pwd \/ ls/);
 });
 
@@ -290,24 +298,25 @@ test('the archive pins the requested picks and then ranks all other README revie
     assert.ok(r, `Missing full README assessment for ${p.repo}`);
     assert.equal(r.score, r.userValue + r.design + r.reproduce + r.validation);
     assert.ok(r.score >= 0 && r.score <= 10);
-    assert.ok(r.why && r.limit && r.source.includes('#readme'));
     const rating = runCommand(`projects ${projectSlug(p)} rating`, null);
-    assert.ok(text(rating).includes(`README evidence: ${r.score}/10`));
-    assert.ok(text(rating).includes(r.limit));
-    assert.ok(actions(rating).some(a => a.href === r.source));
+    assert.ok(text(rating).includes(`README ${r.score}/10`));
+    assert.equal(actions(rating).length, 0);
     assert.ok(text(runCommand(`cat ~/projects/${projectSlug(p)}/RATING.md`, null)).includes(r.why));
   }
   assert.equal(runCommand('projects v-sense', null).selectedRepo, 'Vsence');
 });
 
-test('skill queries lead to relevant work without assigning an unrelated hardware build', () => {
-  for (const [term, repo] of [['app development', 'Vsence'], ['XR', 'plattAR---AR-Menu-Service'], ['Raspberry Pi', 'blind_stick']]) {
+test('skill queries return concise summaries and stacks without assigning unrelated hardware builds', () => {
+  for (const [term, expectedProject] of [['app development', 'VSense'], ['XR', 'plattAR'], ['Raspberry Pi', 'Smart Blind Stick']]) {
     const r = runCommand(`Kartikey skills ${term}`, null);
     assert.ok(!r.error, term);
-    assert.ok(actions(r).some(a => a.command && runCommand(a.command, null).selectedRepo === repo), term);
+    assert.ok(text(r).includes('Stack:'), term);
+    assert.ok(text(r).includes(expectedProject), term);
+    assert.equal(actions(r).length, 0, term);
   }
   const arduino = runCommand('Kartikey skills Arduino UNO Q', null);
   assert.ok(!arduino.error);
-  assert.match(text(arduino), /self[- ]reported|owner[- ]reported/i);
-  assert.ok(!actions(arduino).some(a => a.command && runCommand(a.command, null).selectedRepo === 'blind_stick'));
+  assert.match(text(arduino), /self[- ]reported/i);
+  assert.ok(!text(arduino).includes('Smart Blind Stick'));
+  assert.equal(actions(arduino).length, 0);
 });

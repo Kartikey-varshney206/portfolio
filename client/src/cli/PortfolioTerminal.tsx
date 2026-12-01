@@ -128,8 +128,7 @@ export default function PortfolioTerminal() {
           <div id="tty-output" role="log" aria-live="off" aria-label="Command output">
             {!hasStarted && <div className="tty-motd">
               <strong>Kartikey Varshney <span>/ portfolio shell</span></strong>
-              <p>Browse my projects, source code and field notes.</p>
-              <p>Type <button onClick={() => execute('help')}>help</button> for commands, or start with <button onClick={() => execute('ls')}>ls</button>.</p>
+              <p>Try: projects · projects vsense · skills · about · help</p>
             </div>}
             {entries.map((entry, index) => <article key={entry.id} ref={index === entries.length - 1 ? latest : undefined} tabIndex={-1} className={`tty-entry${entry.result.error ? ' tty-error' : ''}`} aria-label={`Command: ${entry.command}`}>
               <div className="tty-echo"><Prompt path={entry.cwd}/>{' '}<code>{entry.command}</code></div>
