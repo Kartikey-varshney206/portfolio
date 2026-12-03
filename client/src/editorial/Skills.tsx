@@ -2,6 +2,7 @@ import { useState } from "react";
 import { github } from "../data/projects";
 import { domains, evidenceProject, skillMatches, type SkillDomain } from "./skillData";
 import "./skills.css";
+import TechnologySnake from "./TechnologySnake";
 
 // Hardware leads the visual index without changing the stable CLI domain numbers.
 const displayDomains = [...domains.filter(domain => domain.id === "hardware-edge"),
@@ -57,7 +58,7 @@ export default function Skills() {
   function reset() { setQuery(""); setSelected("all"); }
 
   return <section id="skills" className="sk-skills" aria-labelledby="sk-heading">
-    <div className="st-section-head"><span className="st-eyebrow">04 / CAPABILITIES & EVIDENCE</span><span className="st-eyebrow">SEVEN CONNECTED DOMAINS</span></div>
+    <div className="st-section-head"><span className="st-eyebrow">05 / CAPABILITIES & EVIDENCE</span><span className="st-eyebrow">SEVEN CONNECTED DOMAINS</span></div>
     <div className="sk-introduction">
       <h2 id="sk-heading">Skills, with<br /><em>something behind them.</em></h2>
       <div className="sk-intro-note"><span className="sk-index-mark" aria-hidden="true">[ 07 ]</span><p>Native apps. Spatial interfaces. Intelligent systems. Hardware at the edge.</p><p className="sk-muted">A practical capability map, linked to documented project work—not proficiency scores. Open a domain for implementation detail, source links, and the limits of the evidence.</p></div>
@@ -74,5 +75,6 @@ export default function Skills() {
       {!visible.length && <div className="sk-empty"><h3>No matching capability.</h3><p>Try a domain or a tool such as Kotlin, vision, or Raspberry Pi.</p><button type="button" onClick={reset}>Show all domains ↗</button></div>}
     </div>
     <div className="sk-footnote"><span className="st-eyebrow">READ THE EVIDENCE, NOT A RATING.</span><p>Project links describe repository-documented concepts and implementations. They do not independently verify deployment, performance, or individual authorship. Self-reported experience is labeled separately; fork credits stay attached to their evidence.</p><p className="sk-cli-hint">Also in the CLI: <code>skills XR</code> · <code>skills Arduino UNO Q</code> · <code>skills evidence</code></p></div>
+    <TechnologySnake />
   </section>;
 }
