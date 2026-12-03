@@ -124,8 +124,8 @@ export default function Cover() {
         <div className="kv-portrait-motion">
           <img
             className="kv-portrait"
-            src="/images/kartikey-portrait-960.webp"
-            srcSet="/images/kartikey-portrait-560.webp 560w, /images/kartikey-portrait-960.webp 960w"
+            src={`${import.meta.env.BASE_URL}images/kartikey-portrait-960.webp`}
+            srcSet={`${import.meta.env.BASE_URL}images/kartikey-portrait-560.webp 560w, ${import.meta.env.BASE_URL}images/kartikey-portrait-960.webp 960w`}
             sizes="(max-width: 440px) 260px, (max-width: 800px) 300px, (max-width: 1100px) 410px, 560px"
             width={960}
             height={1176}
