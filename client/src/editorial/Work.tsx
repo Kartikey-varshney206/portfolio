@@ -99,7 +99,7 @@ export default function Work() {
         {featured.map(project => (
           <article className={`wrk-project wrk-world-${project.world}`} key={project.repo}>
             <button className="wrk-cover" aria-label={`Explore ${project.name}${project.repo === "CampusConnect" ? ", a forked project" : ""}`} onClick={event => openProject(project, event)}>
-              {project.image && <img className="wrk-cover-image" src={project.image} alt="" loading="lazy" decoding="async" />}
+              {project.image && <img className="wrk-cover-image" src={`${import.meta.env.BASE_URL}${project.image.replace(/^\/+/, "")}`} alt="" loading="lazy" decoding="async" />}
               <span className="wrk-cover-wash" aria-hidden="true" />
               <span className="wrk-cover-top"><span>{project.domain}</span><span aria-hidden="true">KV / {projectNumber(project)}</span></span>
               <span className="wrk-cover-title">{project.name.includes(" ") ? <>{project.name.split(" ")[0]}<br />{project.name.split(" ").slice(1).join(" ")}</> : project.name}</span>
