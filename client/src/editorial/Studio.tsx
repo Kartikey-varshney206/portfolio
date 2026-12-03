@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { honors, process, snapshot, studioProfile as profile, timeline } from "./studioData";
 import Skills from "./Skills";
+import RetroGame from "./RetroGame";
 import "./studio.css";
 
 function Count({ value }: { value: number }) {
@@ -95,7 +96,7 @@ export default function Studio() {
 
   return <div className="st-studio" ref={root}>
     <section id="about" className="st-about" aria-labelledby="st-about-heading">
-      <div className="st-section-head"><span className="st-eyebrow">03 / THE PERSON BEHIND THE PROJECTS</span><span className="st-eyebrow">BENGALURU, INDIA</span></div>
+      <div className="st-section-head"><span className="st-eyebrow">04 / THE PERSON BEHIND THE PROJECTS</span><span className="st-eyebrow">BENGALURU, INDIA</span></div>
       <div className="st-about-grid">
         <div className="st-education">
           <span className="st-eyebrow">01 / FOUNDATION</span><h2 id="st-about-heading">Education<br />& context.</h2>
@@ -108,17 +109,17 @@ export default function Studio() {
           <ol className="st-process-list st-spine">{process.map((step, index) => <li className={`st-reveal st-motion-${index % 3}`} key={step.title}><span className="st-step-number">0{index + 1}</span><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
           <div className="st-metrics"><span className="st-eyebrow">REPOSITORY FIELD NOTES</span><div className="st-metric-row"><strong><Count value={snapshot.repositories} /></strong><span>repositories<br />in this GitHub sample</span></div><div className="st-metric-row"><strong><Count value={snapshot.languageCategories} /></strong><span>language categories<br />including markup & tooling</span></div><div className="st-metric-row"><strong><Count value={snapshot.kotlinRepositories} /></strong><span>repositories<br />containing Kotlin</span></div><p className="st-fine">December 2026 sample of public repositories, including forks.</p><a className="st-text-link" href={profile.socials.github} target="_blank" rel="noopener noreferrer">Explore the source ↗</a></div>
         </div>
-        <aside className="st-signature"><span className="st-eyebrow">03 / A PERSONAL OPERATING SYSTEM</span><blockquote>Build.<br />Break.<br />Learn.<br /><em>Repeat.</em></blockquote><div className="st-signature-bottom"><span className="st-signature-name">Kartikey<br />Varshney</span><p>Ideas are a starting point.<br />Making is the interesting part.</p><span className="st-eyebrow">CURIOSITY → CODE → SOMETHING REAL</span></div></aside>
       </div>
     </section>
     <Skills />
+    <RetroGame />
     <section id="awards" className="st-awards" aria-labelledby="st-awards-heading">
-      <div className="st-section-head"><span className="st-eyebrow" id="st-awards-heading">05 / A FEW RESULTS ALONG THE WAY</span><span className="st-eyebrow">COMPETITIONS · 2026</span></div>
+      <div className="st-section-head"><span className="st-eyebrow" id="st-awards-heading">07 / A FEW RESULTS ALONG THE WAY</span><span className="st-eyebrow">COMPETITIONS · 2026</span></div>
       <div className="st-achievement-strip">{[{ count: "4", rank: "1st", label: "FIRST PLACE" }, { count: "3", rank: "2nd", label: "SECOND PLACE" }, { count: "2", rank: "3rd", label: "THIRD PLACE" }, { count: "Top 5", rank: "Top 5", label: "DATABRICKS · BMSCE" }].map(item => <button key={item.rank} onClick={() => { setFilter(item.rank); setHonorsOpen(true); }} aria-controls="st-honors" aria-expanded={honorsOpen && filter === item.rank}><strong>{item.count}</strong><span>{item.label}</span></button>)}<button className="st-honors-toggle" aria-expanded={honorsOpen} aria-controls="st-honors" onClick={() => setHonorsOpen(!honorsOpen)}>{honorsOpen ? "CLOSE HONORS −" : "VIEW HONORS +"}</button></div>
       {honorsOpen && <div className="st-honors" id="st-honors"><div className="st-honors-filters" role="group" aria-label="Filter competition results">{["All", "1st", "2nd", "3rd", "Top 5"].map(rank => <button key={rank} aria-pressed={filter === rank} onClick={() => setFilter(rank)}>{rank}</button>)}</div><p className="st-fine" aria-live="polite">{honors.filter(h => filter === "All" || h.rank === filter).length} results · As listed on LinkedIn</p><ol className="st-honors-list">{honors.filter(h => filter === "All" || h.rank === filter).map(honor => <li key={honor.event}><span className="st-honor-rank">{honor.rank}</span><span>{honor.event}{honor.detail && <small>{honor.detail}</small>}</span><span className="st-eyebrow">2026</span></li>)}</ol></div>}
     </section>
     <section id="contact" className="st-contact" aria-labelledby="st-contact-heading">
-      <div className="st-section-head"><span className="st-eyebrow">06 / NEXT CONVERSATION</span><span className="st-eyebrow">BENGALURU / INDIA</span></div>
+      <div className="st-section-head"><span className="st-eyebrow">08 / NEXT CONVERSATION</span><span className="st-eyebrow">BENGALURU / INDIA</span></div>
       <div className="st-contact-grid"><div><h2 id="st-contact-heading">Good things<br />start with<br /><em>a hello.</em></h2><p className="st-intro">An idea, an opportunity, or a difficult problem.<br />I’d like to hear about it.</p><div className="st-email-line"><a href={`mailto:${profile.email}`}>{profile.email}</a><button onClick={copyEmail} aria-label="Copy email address">COPY ↗</button></div><p className="st-fine st-copy-status" role="status">{copyStatus}</p><nav className="st-socials" aria-label="Social profiles">{[{ name: "GitHub", url: profile.socials.github }, { name: "LinkedIn", url: profile.socials.linkedin }, { name: "X", url: profile.socials.twitter }, { name: "Instagram", url: profile.socials.instagram }].map(social => <a href={social.url} key={social.name} target="_blank" rel="noopener noreferrer">{social.name}<span aria-hidden="true">↗</span></a>)}</nav></div>
         <form className="st-contact-form" onSubmit={draft}><span className="st-eyebrow">A NOTE, NOT A TICKET.</span><label htmlFor="st-name">01 / YOUR NAME</label><input id="st-name" name="name" value={name} onChange={event => setName(event.target.value)} autoComplete="name" required maxLength={100} placeholder="What should I call you?" pattern=".*\S.*" /><label htmlFor="st-email">02 / YOUR EMAIL</label><input id="st-email" type="email" name="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required maxLength={254} placeholder="Where can I reply?" /><label htmlFor="st-message">03 / WHAT’S ON YOUR MIND?</label><textarea id="st-message" name="message" value={message} onChange={event => setMessage(event.target.value)} required minLength={5} maxLength={3000} rows={4} placeholder="Tell me a little about it." /><button className="st-draft-button" type="submit" disabled={!name.trim() || !email.trim() || message.trim().length < 5}>OPEN EMAIL DRAFT <span aria-hidden="true">↗</span></button><p className="st-fine">Opens a draft in your mail app. Review and send it there. Nothing is sent or stored by this site.</p><p className="st-fine" role="status">{draftStatus}</p></form>
       </div>
