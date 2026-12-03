@@ -1,0 +1,61 @@
+html.has-smooth-cursor,
+html.has-smooth-cursor body,
+html.has-smooth-cursor body * {
+  cursor: none !important;
+}
+
+.portfolio-smooth-cursor {
+  z-index: 10000 !important;
+  pointer-events: none !important;
+  user-select: none;
+}
+
+.kv-smooth-cursor {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.kv-smooth-cursor::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(244, 239, 233, 0.92);
+  border-radius: 50%;
+  background: rgba(10, 9, 9, 0.26);
+  box-shadow: 0 0 0 1px rgba(10, 9, 9, 0.48), 0 3px 10px rgba(0, 0, 0, 0.26);
+  content: '';
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.kv-smooth-cursor__core {
+  z-index: 1;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #eb3842;
+  box-shadow: 0 0 8px rgba(235, 56, 66, 0.72);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+html[data-cursor-state='interactive'] .kv-smooth-cursor::before {
+  transform: scale(1.42);
+  border-color: #eb3842;
+  background: rgba(235, 56, 66, 0.11);
+}
+
+html[data-cursor-state='interactive'] .kv-smooth-cursor__core {
+  transform: scale(0.72);
+  background: #f4efe9;
+  box-shadow: 0 0 8px rgba(244, 239, 233, 0.56);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-smooth-cursor::before,
+  .kv-smooth-cursor__core {
+    transition: none;
+  }
+}

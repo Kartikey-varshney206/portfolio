@@ -1,6 +1,6 @@
 # Kartikey Varshney — Developer Portfolio
 
-An animated black-and-crimson developer portfolio for [Kartikey Varshney](https://github.com/Kartikey-varshney206) built with **React 19, TypeScript, Vite 7, and Framer Motion**. It features a layered 2.5D hero portrait, a centered interactive **Portfolio CLI** (`kartikey@portfolio:~$`), scroll-triggered text materialization, a curated 10-project archive, and an evidence-linked Skills index.
+An animated black-and-crimson developer portfolio for [Kartikey Varshney](https://github.com/Kartikey-varshney206) built with **React 19, TypeScript, Vite 7, and Framer Motion**. It features a KV splash screen, layered 2.5D hero portrait, interactive **Portfolio CLI** (`kartikey@portfolio:~$`), curated 10-project archive, evidence-linked skills, a scroll-scrubbed Idea-to-Making story, a pointer-following technology constellation, and the vintage-style **First Commit** mini-game.
 
 No backend, database, API keys, or login credentials are required to run this website.
 
@@ -107,6 +107,10 @@ Because the site compiles to a pure static bundle in `dist/public`, you can host
 - **Output Directory:** `dist/public`
 - **Node.js Version:** `22`
 
+### GitHub Pages
+
+The repository includes `.github/workflows/pages.yml`. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow builds on pushes to `main`, sets Vite's project base to `/portfolio/`, and publishes `dist/public` at [kartikey-varshney206.github.io/portfolio](https://kartikey-varshney206.github.io/portfolio/).
+
 ---
 
 ## 6. Troubleshooting Localhost
@@ -143,13 +147,15 @@ Everything in the CLI runs locally in memory in the browser; no commands are sen
 ## 8. Project Structure (Where to Edit Content)
 
 ```text
+.github/workflows/pages.yml                 # GitHub Pages build and deployment
 client/
 ├── index.html                           # Page metadata and root mount
 ├── public/
 │   ├── images/                          # Hero portrait WebPs & project cover art
-│   └── fonts/                           # Self-hosted Anton, Manrope, Caveat, Plex Mono
+│   ├── fonts/                           # Self-hosted Anton, Manrope, Caveat, Plex Mono
+│   └── tech-icons/                      # Local technology marks and icon license
 └── src/
-    ├── App.tsx                          # Main layout & scroll text materialization
+    ├── App.tsx                          # Main layout and deployment-base route
     ├── index.css                        # Theme tokens, typography & reduced motion
     ├── cli/
     │   ├── engine.ts                    # Concise CLI command interpreter
@@ -162,8 +168,11 @@ client/
     └── editorial/
         ├── Cover.tsx & cover.css        # Hero 2.5D portrait parallax & depth layers
         ├── Work.tsx & work.css          # Selected work cards, archive & dossier modal
-        ├── Skills.tsx & skillData.ts    # Filterable 7-domain skills section
-        ├── Studio.tsx & studioData.ts   # About, timeline, process, honors & contact
+        ├── Skills.tsx & skillData.ts    # Evidence-linked skills and technology constellation
+        ├── ScrollStory.tsx              # Scroll-scrubbed Idea → Making sequence
+        ├── SplashScreen.tsx              # KV splash and intro dismissal
+        ├── RetroGame.tsx                 # First Commit vintage mini-game
+        ├── Studio.tsx & studioData.ts   # About, story, skills, game, honors & contact
         ├── Masthead.tsx                 # Top bar & Ctrl+K / Cmd+K quick index
         └── useScrollMaterialize.ts      # Blur-to-crisp scroll reveal effect
 tests/

@@ -1,0 +1,30 @@
+.tech-constellation{padding:8px 0 44px;border-bottom:1px solid var(--st-line)}
+.tech-constellation-head{display:flex;align-items:end;justify-content:space-between;gap:32px;padding:24px 0 20px}
+.tech-constellation-head .st-eyebrow{color:var(--st-red);font-size:9px}
+.tech-constellation-head h3{font:500 clamp(29px,3.3vw,48px)/1.05 var(--display,sans-serif);letter-spacing:-.035em;margin-top:9px}
+.tech-constellation-head>p{max-width:340px;color:var(--st-muted);font-size:12px;line-height:1.8}
+.tech-field-meta,.tech-constellation-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;font:8px/1.6 var(--mono,monospace);letter-spacing:.08em;color:#aaa29d}
+.tech-field-meta{border-top:1px solid var(--st-line);padding:12px 2px 10px}
+.tech-field-meta>span:first-child{color:#d9bd89}
+.tech-field{position:relative;isolation:isolate;width:100%;height:clamp(450px,54vw,620px);overflow:hidden;border:1px solid #383131;background:radial-gradient(ellipse 22% 52% at 16% 50%,#342623a8,transparent 88%),radial-gradient(ellipse 23% 54% at 84% 48%,#29283aa8,transparent 88%),linear-gradient(110deg,#121010 0%,#111010 43%,#101010 57%,#121113 100%);touch-action:pan-y;outline:none}
+.tech-field:focus-visible{outline:2px solid #dfc39a;outline-offset:4px}
+.tech-field:before{position:absolute;inset:0;z-index:0;content:"";pointer-events:none;background:radial-gradient(circle at 19% 32%,#bd76501c,transparent 24%),radial-gradient(circle at 78% 72%,#7771a21c,transparent 25%),linear-gradient(90deg,#d3ae7110 1px,transparent 1px),linear-gradient(#d3ae710c 1px,transparent 1px);background-size:auto,auto,44px 44px,44px 44px;mask-image:linear-gradient(90deg,#000 0%,#000 37%,transparent 46%,transparent 54%,#000 63%,#000 100%);opacity:.82}
+.tech-field-stars{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,#e0c4a350 1px,transparent 1.5px),radial-gradient(circle,#c6c0e240 1px,transparent 1.5px);background-position:0 0,17px 23px;background-size:36px 36px,53px 47px;mask-image:linear-gradient(90deg,#000 0%,#000 37%,transparent 46%,transparent 54%,#000 63%,#000 100%);opacity:.4}
+.tech-chip{position:absolute;left:0;top:0;z-index:2;display:grid;width:54px;height:54px;place-items:center;transform:translate3d(var(--scatter-x,0),var(--scatter-y,0),0);transition:transform .48s cubic-bezier(.18,.76,.28,1);will-change:transform;cursor:default}
+.tech-chip:before{position:absolute;inset:7px;z-index:-1;border:1px solid #ece0cf18;border-radius:50%;background:radial-gradient(circle,#ede3d017,transparent 72%);content:"";transition:background .2s,border-color .2s,transform .2s}
+.tech-chip:hover:before{transform:scale(1.22);border-color:#dfc39a55;background:radial-gradient(circle,#e4d2b726,transparent 72%)}
+.tech-chip-float{display:grid;width:100%;height:100%;place-items:center;animation:tech-logo-drift 5.5s ease-in-out infinite;animation-delay:var(--float-delay,0s);pointer-events:none}
+.tech-chip-icon{display:block;width:31px;height:31px;object-fit:contain;filter:drop-shadow(0 3px 9px #000a);transition:transform .2s ease,filter .2s ease}
+.tech-chip:hover .tech-chip-icon{transform:scale(1.12);filter:drop-shadow(0 0 10px #f1d8ad77)}
+.tech-field-active .tech-chip{transition:none}
+.tech-field-active .tech-chip-float{animation-play-state:paused}
+.tech-field-active .tech-chip:before{border-color:#e7d4ba2b;background:radial-gradient(circle,#e9d6b313,transparent 74%)}
+.tech-field-name{position:absolute;left:50%;top:50%;z-index:3;max-width:45%;padding:8px 13px;transform:translate(-50%,-50%);border:1px solid #71645466;background:#100f0ef0;color:#e9dfd2;font:9px/1.4 var(--mono,monospace);letter-spacing:.12em;text-align:center;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .15s ease}
+.tech-field-name.is-visible{opacity:1}
+.tech-constellation-foot{padding:11px 2px 0;color:#827975}
+.tech-constellation-foot>span:first-child{color:#c4b5af}
+.tech-screenreader-list{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@keyframes tech-logo-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+@media(max-width:760px){.tech-constellation-head{align-items:start;flex-direction:column;gap:12px}.tech-constellation-head>p{max-width:520px}.tech-field-meta,.tech-constellation-foot{font-size:7px;letter-spacing:.035em}.tech-field-meta>span:last-child{text-align:right;max-width:46%}.tech-constellation-foot>span:last-child{text-align:right}}
+@media(max-width:470px){.tech-constellation-head h3{font-size:33px}.tech-field{height:500px}.tech-chip{width:50px;height:50px}.tech-chip-icon{width:29px;height:29px}.tech-field-name{max-width:54%}.tech-constellation-foot{align-items:flex-start;flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){.tech-chip,.tech-chip-float,.tech-chip-icon,.tech-field-name{transition:none!important}.tech-chip-float{animation:none!important}.tech-chip{will-change:auto}}

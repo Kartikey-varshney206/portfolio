@@ -1,0 +1,260 @@
+.ss-scroll-story {
+  --ss-progress: 0;
+  --ss-entry-opacity: 0;
+  position: relative;
+  height: 640vh;
+  height: 640svh;
+  color: var(--paper, #f4efe9);
+  background: var(--ink, #0a0909);
+}
+
+.ss-scroll-story,
+.ss-scroll-story * {
+  box-sizing: border-box;
+}
+
+.ss-scroll-story .ss-stage {
+  position: sticky;
+  top: var(--ss-header-height, 66px);
+  height: calc(100vh - var(--ss-header-height, 66px));
+  height: calc(100svh - var(--ss-header-height, 66px));
+  width: 100%;
+  isolation: isolate;
+}
+
+.ss-scroll-story .ss-stage-inner {
+  width: calc(100% - clamp(36px, 7.3vw, 130px));
+  max-width: 1540px;
+  height: 100%;
+  margin-inline: auto;
+  padding-block: clamp(24px, 6vh, 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ss-scroll-story .ss-stage-content {
+  width: 100%;
+  opacity: var(--ss-entry-opacity, 0);
+}
+
+.ss-scroll-story .ss-topline,
+.ss-scroll-story .ss-bottomline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: clamp(0.56rem, 0.78vw, 0.7rem);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--paper, #f4efe9) 63%, transparent);
+}
+
+.ss-scroll-story .ss-signature,
+.ss-scroll-story .ss-bottomline > span {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.ss-scroll-story .ss-signature span {
+  color: var(--red, #eb3842);
+  padding-inline: 0.25em;
+}
+
+.ss-scroll-story .ss-meter {
+  width: clamp(116px, 18vw, 220px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.ss-scroll-story .ss-counter {
+  min-width: 3.6em;
+  color: var(--paper, #f4efe9);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-scroll-story .ss-progress-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper, #f4efe9) 22%, transparent);
+}
+
+.ss-scroll-story .ss-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--red, #eb3842);
+  transform: scaleX(var(--ss-progress, 0));
+  transform-origin: left center;
+}
+
+.ss-scroll-story .ss-visual-story {
+  width: 100%;
+  margin: clamp(28px, 5.6vh, 68px) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ss-scroll-story .ss-item {
+  margin: 0;
+  padding: 0;
+}
+
+.ss-scroll-story .ss-reveal-text {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  color: transparent;
+}
+
+.ss-scroll-story .ss-word-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  color: var(--paper, #f4efe9);
+  clip-path: inset(0 calc(100% - var(--ss-reveal, 0%)) 0 0);
+  pointer-events: none;
+}
+
+.ss-scroll-story .ss-item--display {
+  font-family: var(--display, Impact, sans-serif);
+  font-size: clamp(4.25rem, 13.2vw, 10rem);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+}
+
+.ss-scroll-story .ss-item--phrase {
+  margin-top: clamp(0.35rem, 0.9vh, 0.85rem);
+  margin-bottom: clamp(1.1rem, 2.2vh, 2rem);
+  font-family: var(--sans, Arial, sans-serif);
+  font-size: clamp(0.94rem, 1.65vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+  color: color-mix(in srgb, var(--paper, #f4efe9) 79%, transparent);
+}
+
+.ss-scroll-story .ss-item--step {
+  display: inline-block;
+  margin-right: clamp(0.2em, 1.7vw, 0.44em);
+  font-family: var(--display, Impact, sans-serif);
+  font-size: clamp(2rem, 5.8vw, 5.2rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  vertical-align: baseline;
+}
+
+.ss-scroll-story .ss-item--step .ss-word-fill {
+  color: var(--red, #eb3842);
+}
+
+.ss-scroll-story .ss-bottomline {
+  color: color-mix(in srgb, var(--paper, #f4efe9) 48%, transparent);
+}
+
+.ss-scroll-story .ss-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .ss-scroll-story { --ss-header-height: 57px; }
+}
+
+@media (max-width: 600px) {
+  .ss-scroll-story .ss-stage-inner {
+    width: calc(100% - 36px);
+    padding-block: 22px;
+  }
+
+  .ss-scroll-story .ss-topline,
+  .ss-scroll-story .ss-bottomline {
+    gap: 10px;
+    font-size: 0.53rem;
+    letter-spacing: 0.055em;
+  }
+
+  .ss-scroll-story .ss-meter {
+    width: clamp(98px, 34vw, 142px);
+    gap: 8px;
+  }
+
+  .ss-scroll-story .ss-visual-story {
+    margin-block: clamp(24px, 5vh, 40px);
+  }
+
+  .ss-scroll-story .ss-item--display {
+    font-size: clamp(4rem, 17vw, 6.5rem);
+  }
+
+  .ss-scroll-story .ss-item--phrase {
+    font-size: clamp(0.91rem, 4vw, 1.1rem);
+  }
+
+  .ss-scroll-story .ss-item--step {
+    font-size: clamp(1.8rem, 8.2vw, 2.65rem);
+    margin-right: 0.22em;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 601px) {
+  .ss-scroll-story .ss-stage-inner {
+    padding-block: 16px;
+  }
+
+  .ss-scroll-story .ss-visual-story {
+    margin-block: 22px;
+  }
+
+  .ss-scroll-story .ss-item--display {
+    font-size: clamp(4rem, 11vh, 7rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-scroll-story {
+    height: auto;
+    min-height: 0;
+  }
+
+  .ss-scroll-story .ss-stage {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .ss-scroll-story .ss-stage-inner {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .ss-scroll-story .ss-stage-content {
+    opacity: 1 !important;
+  }
+
+  .ss-scroll-story .ss-word-fill {
+    clip-path: inset(0 0 0 0) !important;
+  }
+
+  .ss-scroll-story .ss-progress-fill {
+    transform: scaleX(1) !important;
+  }
+}

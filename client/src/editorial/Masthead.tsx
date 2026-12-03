@@ -61,7 +61,7 @@ export default function Masthead() {
   return <>
     <a className="skip" href="#work">Skip to projects</a>
     <header className="mast"><div className="mast-row frame">
-      <a href="#top" className="mast-brand" aria-label="Kartikey Varshney, back to top">KV<span>.</span></a>
+      <a href="#top" className="mast-brand" aria-label="Kartikey Varshney, back to top"><span className="mast-brand__mark" data-kv-destination="true">KV</span><span aria-hidden="true">.</span></a>
       <div className="mast-edition"><b>Engineering portfolio</b><span>Independent builds / 2026</span></div>
       <nav aria-label="Main navigation">{sections.filter(([s]) => ['Work', 'About', 'Skills', 'Contact'].includes(s)).map(([s, id]) =>
         <a key={id} href={id} aria-current={active === id ? 'location' : undefined}>{s}{s === 'Contact' && <ArrowUpRight size={12}/>}</a>
