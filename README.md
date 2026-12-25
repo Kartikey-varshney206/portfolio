@@ -30,7 +30,7 @@ For a phone on the same Wi-Fi, use `pnpm dev:static` and open the Network URL sh
 
 - The portfolio cursor tracks the latest pointer position directly instead of trailing behind with a position spring. The ring/hover style stays; touch and reduced-motion users retain the native cursor.
 - Achievements move directly below the hero into a larger **Podium of fame** section, led by the reported **Tech Avishkar 3.0** hackathon win at **ATME College of Engineering, Mysuru**. Other honors remain in a compact expandable archive.
-- Achievement photos stay in compact, in-page brown-paper envelopes. Opening an envelope lifts the picture out, closes the flap, and settles the picture on top with a subtle wiggle. There is no full-screen viewer, new-tab photo link, or image enlargement. Landscape and portrait pictures remain contained without cropping, color filters, or file recompression.
+- The first three highlighted hackathons keep their existing on-page sections. Other archive records, including **GenBLAZE**, open a compact envelope in a same-page overlay, not a browser tab. Opening an envelope lifts all of its photos into a slightly rotated stack and closes the flap underneath. Clicking the stack moves the front photo to the back in a continuous loop. There is no full-screen photo viewer, new-tab photo link, or image enlargement. Landscape and portrait pictures remain contained without cropping, color filters, or file recompression.
 - The duck game is removed. The separate making story is shortened from 640 to 200 viewport heights. Skills details and the build-method details start collapsed.
 - Computing, AI/ML, and software skills lead; hardware follows the computing domains. Requested ML and deep-learning methods are included as self-reported experience, separate from project evidence.
 - Education now lists **ATME College of Engineering** for B.E. CSE / AI-ML, **SSMRV PU College** for pre-university, and **Royal School** for school education. IBM and iHub IIT Roorkee / Intellipaat are separate certifications; Bengaluru Tech Week is volunteering.
@@ -56,9 +56,9 @@ client/public/achievements/atme-mysuru/
 
 Use `01-team.jpg`, `02-stage.png`, `03-award.webp`, etc. Any filename is supported; natural alphabetical order determines the card order. Supported types: JPG/JPEG, PNG, WEBP, AVIF, GIF. Each other achievement has its own folder under `client/public/achievements/`; see its README for the full folder map.
 
-Each envelope keeps at least three archive slots, shown one at a time with previous/next controls. If no photos or only one/two photos are supplied, empty slots are honestly labeled rather than filled with fake pictures. All supplied photos beyond three are available through those controls. Pictures are display-only: clicking one never opens a tab, a lightbox, or a larger image.
+Each achievement uses one envelope containing a photo stack that grows automatically: three photos produce three cards, and five, six, or more photos produce that many cards, without a source change. Click an open stack to move its front card behind the others; previous/next controls also cycle through every slot and wrap around. At least three slots are kept; when fewer real photos are supplied, the remaining cards honestly say **PHOTO NOT ADDED YET** rather than showing fake pictures. Clicking a photo shuffles the stack, never opens a tab or a larger image.
 
-The owner's uploaded Tech Avishkar 3.0 photograph is included under `atme-mysuru/`, unchanged. Other events keep empty slots until real photos are added. Reduced-motion users get the same in-page layout without the opening animation.
+The owner's uploaded Tech Avishkar 3.0 photograph is included under `atme-mysuru/`, unchanged. Other events keep empty slots until real photos are added. Reduced-motion users get the same rotated stack layout and cycling without the opening or shuffle animation. Archived-record overlays close with their close button, the backdrop, or Escape and return keyboard focus to the record that opened them.
 
 ## Add résumé / CV files
 
@@ -101,7 +101,7 @@ The earlier Vercel Git reconnection was interrupted after disconnecting an unrel
 ## Source map
 
 ```text
-client/src/editorial/Awards.tsx       Podium + inline achievement photo envelopes
+client/src/editorial/Awards.tsx       Podium, shuffled photo envelopes + archive overlays
 client/src/editorial/studioData.ts    Honors, education, certificates, volunteering
 client/src/editorial/Skills.tsx       Skill presentation and ordering
 client/src/editorial/skillData.ts     Skill content and evidence

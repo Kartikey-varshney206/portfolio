@@ -8,9 +8,9 @@ client/public/achievements/<honor-id>/
 
 Use the honor `id` from `studioData` (for example, `atme-mysuru`, `virtuovation-2`, or `build-bengaluru-2`). Name files in display order with a two-digit prefix: `01.jpg`, `02.webp`, `03.png`, and so on. Supported formats are `png`, `jpg`, `jpeg`, `webp`, `avif`, and `gif`.
 
-The Awards section discovers these public paths through `usePortfolioMedia`; no manually maintained image list belongs here. Each record has a compact, same-page envelope. Opening it lifts the picture out and settles it on the closed envelope. Photos never open a new tab or full-screen viewer, and there is no enlargement or original-file action.
+The Awards section discovers these public paths through `usePortfolioMedia`; no manually maintained image list belongs here. Each record has one compact envelope. The first three highlighted hackathons keep their current on-page sections; the rest, such as GenBLAZE, open in a same-page overlay. Photos never open a new browser tab or full-screen image viewer, and there is no enlargement or original-file action.
 
-The envelope keeps at least three slots, browsed one at a time using previous/next controls. Missing slots say **PHOTO NOT ADDED YET** rather than showing fake photos. If three or more real photos are supplied, all are available. Photos preserve portrait/landscape proportions with `object-fit: contain`; the original files are unchanged. Reduced-motion users see the final layout without the reveal animation.
+Opening an envelope lifts all its cards into a slightly rotated stack and settles them on the closed envelope. Click the stack to send the front photo to the back; each successive photo comes forward, and the order loops continuously. Previous/next buttons also work. The stack grows with your files: three photos make three cards, six make six, and more remain supported. At least three slots are kept; missing slots say **PHOTO NOT ADDED YET** rather than showing fake photos. Photos preserve portrait/landscape proportions with `object-fit: contain`; the original files are unchanged. Reduced-motion users retain the same layout and looping order without reveal/shuffle animations.
 
 After adding files, restart the dev server or wait for its automatic reload. Rebuild/redeploy for production. Empty folders may be kept with a `.gitkeep` file until photos are available.
 
