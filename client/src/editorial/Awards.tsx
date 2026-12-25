@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
 import { honorCounts, honors } from "./studioData";
 import { usePortfolioMedia } from "../components/usePortfolioMedia";
 import "./awards.css";
@@ -72,6 +72,24 @@ function photoStackPose(depth: number, slotCount: number): PhotoStackPose {
   };
 }
 
+let achievementScrollLocks = 0;
+let overflowBeforeAchievements = "";
+
+function lockAchievementScroll() {
+  if (achievementScrollLocks === 0) {
+    overflowBeforeAchievements = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+  achievementScrollLocks += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    achievementScrollLocks -= 1;
+    if (achievementScrollLocks === 0) document.body.style.overflow = overflowBeforeAchievements;
+  };
+}
+
 export type EnvelopeRevealHandle = {
   isZoomed: () => boolean;
   resetZoom: () => void;
@@ -85,9 +103,119 @@ type EnvelopeRevealProps = {
   isOpen: boolean;
   onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
   onClose?: () => void;
-  zoomMode: "inline" | "viewport";
+  envelopePlacement: "inline" | "popup";
   panelId?: string;
 };
+
+type PhotoZoomDialogProps = {
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  imageButtonRef: RefObject<HTMLButtonElement | null>;
+  honor: HonorWithId;
+  src: string;
+  alt: string;
+  onPhotoClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  onReset: (event?: MouseEvent<HTMLButtonElement>) => void;
+  onClose?: (event?: MouseEvent<HTMLButtonElement>) => void;
+};
+
+function PhotoZoomDialog({
+  dialogRef,
+  imageButtonRef,
+  honor,
+  src,
+  alt,
+  onPhotoClick,
+  onReset,
+  onClose,
+}: PhotoZoomDialogProps) {
+  function focusableControls(dialog: HTMLDialogElement) {
+    return Array.from(dialog.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )).filter(control => !control.hidden && control.getClientRects().length > 0 && getComputedStyle(control).visibility !== "hidden" && getComputedStyle(control).display !== "none");
+  }
+
+  return (
+    <dialog
+      className="aw-photo-zoom-dialog"
+      ref={dialogRef}
+      data-aw-native-zoom-dialog="true"
+      data-zoom-view="viewport"
+      aria-label={`${honor.event} enlarged photograph`}
+      onKeyDown={event => {
+        event.stopPropagation();
+        if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === "z") {
+          event.preventDefault();
+          onReset();
+          return;
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onReset();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const dialog = event.currentTarget;
+        const controls = focusableControls(dialog);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first) {
+          event.preventDefault();
+          dialog.focus();
+        } else if (!controls.includes(document.activeElement as HTMLElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
+      onCancel={event => {
+        event.preventDefault();
+        event.stopPropagation();
+        onReset();
+      }}
+      onClick={event => {
+        event.stopPropagation();
+        if (event.target === event.currentTarget) onReset();
+      }}
+    >
+      <div className="aw-large-photo" data-zoom-view="viewport" role="group" onClick={event => {
+        if (event.target === event.currentTarget) onReset();
+      }}>
+        <button
+          className="aw-large-photo-close"
+          type="button"
+          onClick={event => {
+            event.stopPropagation();
+            onClose?.(event);
+          }}
+          aria-label={`Close ${honor.event} photo envelope`}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+        <button
+          className="aw-large-photo-image"
+          ref={imageButtonRef}
+          type="button"
+          onClick={event => {
+            event.stopPropagation();
+            onPhotoClick(event);
+          }}
+          aria-label="Return to photo stack and show next photo"
+        >
+          <img src={src} alt={alt} decoding="async" />
+        </button>
+        <div className="aw-large-photo-actions">
+          <button type="button" onClick={event => { event.stopPropagation(); onReset(event); }}>RESET PHOTO</button>
+          <button type="button" onClick={event => { event.stopPropagation(); onClose?.(event); }} aria-label={`Close ${honor.event} photo envelope`}>CLOSE</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
 
 const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(function EnvelopeReveal({
   honor,
@@ -95,7 +223,7 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
   isOpen,
   onToggle,
   onClose,
-  zoomMode,
+  envelopePlacement,
   panelId,
 }, ref) {
   const slotCount = Math.max(3, paths.length);
@@ -108,6 +236,7 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
   const focusTimerRef = useRef<number | undefined>(undefined);
   const zoomButtonRef = useRef<HTMLButtonElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const nativeZoomDialogRef = useRef<HTMLDialogElement | null>(null);
   const largePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
   const resolvedPanelId = panelId || `aw-panel-${honor.id}`;
   const order = useMemo(() => photoStackIndices(slotCount, photoIndex), [photoIndex, slotCount]);
@@ -133,13 +262,24 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
   }, [canZoom, isZoomed]);
 
   useEffect(() => {
-    if (zoomMode !== "viewport" || !isZoomed) return;
+    const dialog = nativeZoomDialogRef.current;
+    if (!dialog) return;
+    if (!isZoomed || !canZoom) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    const releaseScroll = lockAchievementScroll();
+    if (!dialog.open) dialog.showModal();
     const frame = requestAnimationFrame(() => largePhotoButtonRef.current?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
-  }, [isZoomed, zoomMode]);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (dialog.open) dialog.close();
+      releaseScroll();
+    };
+  }, [canZoom, isZoomed]);
 
   useEffect(() => {
-    if (zoomMode !== "inline" || !isOpen) return;
+    if (envelopePlacement !== "inline" || !isOpen) return;
     function handleInlineKeyDown(event: KeyboardEvent) {
       if (document.querySelector("dialog[open]")) return;
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -150,32 +290,14 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
       }
       if (event.key !== "Escape") return;
       event.preventDefault();
-      if (isZoomed) {
-        resetZoom();
-      } else {
-        onClose?.();
-      }
-    }
-    function handleInlineClick(event: globalThis.MouseEvent) {
-      if (!isZoomed || document.querySelector("dialog[open]")) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (event.detail === 0 || target?.closest('[data-aw-zoom-control="true"], .aw-open-button')) return;
-      const card = wrapRef.current?.querySelector<HTMLElement>('.aw-photo-card[data-stack-depth="0"]');
-      const rect = card?.getBoundingClientRect();
-      if (rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) return;
-      resetZoom();
-      if (target && wrapRef.current?.contains(target)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      if (isZoomed) resetZoom();
+      else onClose?.();
     }
     document.addEventListener("keydown", handleInlineKeyDown);
-    document.addEventListener("click", handleInlineClick, true);
     return () => {
       document.removeEventListener("keydown", handleInlineKeyDown);
-      document.removeEventListener("click", handleInlineClick, true);
     };
-  }, [canZoom, isOpen, isZoomed, onClose, zoomMode]);
+  }, [canZoom, envelopePlacement, isOpen, isZoomed, onClose]);
 
   function resetZoom() {
     setIsZoomed(false);
@@ -248,12 +370,12 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
     <div
       className={sceneState}
       ref={wrapRef}
-      id={zoomMode === "inline" ? panelId : undefined}
+      id={envelopePlacement === "inline" ? panelId : undefined}
       data-photo-count={slotCount}
       data-front-index={photoIndex}
       data-shuffle-phase={shufflePhase}
       data-zoomed={isZoomed}
-      data-zoom-mode={zoomMode}
+      data-envelope-placement={envelopePlacement}
     >
       <button
         className="aw-envelope-scene"
@@ -319,7 +441,10 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
           className="aw-zoom-button"
           ref={zoomButtonRef}
           type="button"
-          onClick={toggleZoom}
+          onClick={event => {
+            event.stopPropagation();
+            toggleZoom();
+          }}
           aria-label={isZoomed ? "Reset photo" : "Zoom photo"}
           aria-pressed={isZoomed}
           aria-keyshortcuts="Z"
@@ -331,18 +456,17 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
         </button>
       </div>
 
-      {zoomMode === "viewport" && isZoomed && frontPath && (
-        <div className="aw-large-photo" data-zoom-mode="viewport" role="group" aria-label={`${honor.event} enlarged photograph`} onClick={event => {
-          if (event.target === event.currentTarget) resetZoom();
-        }}>
-          <button className="aw-large-photo-image" ref={largePhotoButtonRef} type="button" onClick={handleLargePhotoClick} aria-label="Return to photo stack and show next photo">
-            <img src={mediaSource(frontPath)} alt={`${honor.event} enlarged photograph ${photoIndex + 1} of ${slotCount}`} decoding="async" />
-          </button>
-          <div className="aw-large-photo-actions">
-            <button type="button" onClick={resetZoom}>RESET PHOTO</button>
-            <button type="button" onClick={onClose} aria-label={`Close ${honor.event} photo envelope`}>CLOSE</button>
-          </div>
-        </div>
+      {isZoomed && frontPath && (
+        <PhotoZoomDialog
+          dialogRef={nativeZoomDialogRef}
+          imageButtonRef={largePhotoButtonRef}
+          honor={honor}
+          src={mediaSource(frontPath)}
+          alt={`${honor.event} enlarged photograph ${photoIndex + 1} of ${slotCount}`}
+          onPhotoClick={handleLargePhotoClick}
+          onReset={resetZoom}
+          onClose={onClose}
+        />
       )}
     </div>
   );
@@ -373,12 +497,11 @@ function EnvelopeDialog({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockAchievementScroll();
     if (!dialog.open) dialog.showModal();
     return () => {
       if (dialog.open) dialog.close();
-      document.body.style.overflow = previousOverflow;
+      releaseScroll();
     };
   }, []);
 
@@ -397,10 +520,7 @@ function EnvelopeDialog({
         }
         if (event.key !== "Tab") return;
         const dialog = event.currentTarget;
-        const isZoomed = envelopeRef.current?.isZoomed() ?? false;
-        const focusSelector = isZoomed
-          ? '.aw-large-photo button:not([disabled]), .aw-dialog-close'
-          : 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const focusSelector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
         const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
           focusSelector,
         )).filter(control => !control.hidden && control.getClientRects().length > 0 && getComputedStyle(control).visibility !== "hidden" && getComputedStyle(control).display !== "none");
@@ -429,21 +549,6 @@ function EnvelopeDialog({
         event.preventDefault();
         onClose();
       }}
-      onClickCapture={event => {
-        const envelope = envelopeRef.current;
-        if (!envelope?.isZoomed()) return;
-        const target = event.target as HTMLElement;
-        if (target.closest("[data-aw-zoom-control='true'], .aw-dialog-close, .aw-large-photo")) return;
-        const frontCard = dialogRef.current?.querySelector<HTMLElement>('.aw-photo-card[data-stack-depth="0"]');
-        const rect = frontCard?.getBoundingClientRect();
-        const keyboardPhotoClick = event.detail === 0 && Boolean(target.closest(".aw-envelope-scene"));
-        const insideFrontCard = keyboardPhotoClick || Boolean(rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
-        if (!insideFrontCard) {
-          event.preventDefault();
-          event.stopPropagation();
-          envelope.resetZoom();
-        }
-      }}
       onClick={event => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -460,7 +565,7 @@ function EnvelopeDialog({
             isOpen={isEnvelopeOpen}
             onToggle={() => setIsEnvelopeOpen(true)}
             onClose={onClose}
-            zoomMode="viewport"
+            envelopePlacement="popup"
           />
       </div>
     </dialog>
@@ -572,7 +677,7 @@ export default function Awards() {
             isOpen={latestEnvelopeOpen}
             onToggle={event => openAward(latest, event)}
             onClose={closeLatestEnvelope}
-            zoomMode="inline"
+            envelopePlacement="inline"
             panelId={`aw-panel-${latest.id}`}
           />
         </div>
