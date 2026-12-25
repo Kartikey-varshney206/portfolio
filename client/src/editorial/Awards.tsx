@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { honorCounts, honors } from "./studioData";
 import { usePortfolioMedia } from "../components/usePortfolioMedia";
 import "./awards.css";
@@ -13,6 +13,14 @@ type HonorRecord = {
 };
 
 type HonorWithId = HonorRecord & { id: string };
+type ShufflePhase = "idle" | "moving" | "settling";
+
+type PhotoStackPose = {
+  x: number;
+  y: number;
+  rotation: number;
+  zIndex: number;
+};
 
 const rankWeight: Record<string, number> = {
   Winner: 0,
@@ -49,6 +57,21 @@ function mediaSource(path: string) {
     : `${import.meta.env.BASE_URL}${value.replace(/^\/+/, "")}`;
 }
 
+function photoStackIndices(slotCount: number, frontIndex: number) {
+  return Array.from({ length: slotCount }, (_, depth) => (frontIndex + depth) % slotCount);
+}
+
+function photoStackPose(depth: number, slotCount: number): PhotoStackPose {
+  const centered = slotCount <= 1 ? 0 : depth / (slotCount - 1) - 0.5;
+  return {
+    // Percent translations keep every layer inside the scene at narrow and wide widths.
+    x: centered * Math.min(8, 2.5 + slotCount * 0.28),
+    y: centered * -Math.min(4, 1.2 + slotCount * 0.16),
+    rotation: centered * 11 + (depth % 2 === 0 ? -0.8 : 0.8),
+    zIndex: slotCount - depth + 10,
+  };
+}
+
 function EnvelopeReveal({
   honor,
   paths,
@@ -64,54 +87,124 @@ function EnvelopeReveal({
 }) {
   const slotCount = Math.max(3, paths.length);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const path = paths[photoIndex];
+  const [shufflePhase, setShufflePhase] = useState<ShufflePhase>("idle");
+  const [isRevealing, setIsRevealing] = useState(isOpen);
+  const shuffleTimerRef = useRef<number | undefined>(undefined);
+  const revealTimerRef = useRef<number | undefined>(undefined);
   const panelId = `aw-panel-${honor.id}`;
+  const order = useMemo(() => photoStackIndices(slotCount, photoIndex), [photoIndex, slotCount]);
 
   useEffect(() => {
-    if (!isOpen) setPhotoIndex(0);
+    setPhotoIndex(0);
+    setShufflePhase("idle");
+    const shouldReveal = isOpen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setIsRevealing(shouldReveal);
+    if (shouldReveal) revealTimerRef.current = window.setTimeout(() => setIsRevealing(false), 1400);
+    return () => {
+      if (shuffleTimerRef.current !== undefined) window.clearTimeout(shuffleTimerRef.current);
+      if (revealTimerRef.current !== undefined) window.clearTimeout(revealTimerRef.current);
+    };
   }, [honor.id, isOpen]);
 
-  function movePhoto(direction: number) {
-    setPhotoIndex(current => (current + direction + slotCount) % slotCount);
+  function shuffleBy(direction: number) {
+    if (shufflePhase !== "idle") return;
+    if (revealTimerRef.current !== undefined) window.clearTimeout(revealTimerRef.current);
+    setIsRevealing(false);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPhotoIndex(current => (current + direction + slotCount) % slotCount);
+      return;
+    }
+    setShufflePhase("moving");
+    shuffleTimerRef.current = window.setTimeout(() => {
+      setPhotoIndex(current => (current + direction + slotCount) % slotCount);
+      setShufflePhase("settling");
+      shuffleTimerRef.current = window.setTimeout(() => setShufflePhase("idle"), 360);
+    }, 320);
   }
 
+  function handleSceneClick(event: MouseEvent<HTMLButtonElement>) {
+    if (isOpen) {
+      shuffleBy(1);
+      return;
+    }
+    onToggle(event);
+  }
+
+  const sceneState = [
+    "aw-envelope-wrap",
+    isOpen ? "is-open" : "",
+    isRevealing ? "is-revealing" : "",
+    shufflePhase === "moving" ? "is-shuffling" : "",
+    shufflePhase === "settling" ? "is-settling" : "",
+  ].filter(Boolean).join(" ");
+
   return (
-    <div className={`aw-envelope-wrap${isOpen ? " is-open" : ""}`}>
+    <div
+      className={sceneState}
+      data-photo-count={slotCount}
+      data-front-index={photoIndex}
+      data-shuffle-phase={shufflePhase}
+    >
       <button
         className="aw-envelope-scene"
         type="button"
-        onClick={onToggle}
+        onClick={handleSceneClick}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-label={`${isOpen ? "Close" : "Open"} envelope for ${honor.event}`}
+        aria-busy={shufflePhase !== "idle"}
+        aria-label={isOpen ? `Shuffle photos for ${honor.event}` : `Open envelope for ${honor.event}`}
       >
-        <span className="aw-envelope-photo" aria-hidden={!isOpen}>
-          {path ? (
-            <img
-              src={mediaSource(path)}
-              alt={`${honor.event} photograph ${photoIndex + 1} of ${slotCount}`}
-              loading={photoIndex === 0 ? "eager" : "lazy"}
-            />
-          ) : (
-            <span className="aw-empty-photo">
-              <span className="aw-photo-empty-mark" aria-hidden="true">—</span>
-              <span>PHOTO NOT ADDED YET</span>
-              <small>SLOT {String(photoIndex + 1).padStart(2, "0")}</small>
-            </span>
-          )}
+        <span className="aw-envelope-photo aw-photo-stack" aria-hidden={!isOpen}>
+          {order.map((slotIndex, depth) => {
+            const path = paths[slotIndex]?.trim();
+            const pose = photoStackPose(depth, slotCount);
+            const style = {
+              "--aw-stack-x": `${pose.x}%`,
+              "--aw-stack-y": `${pose.y}%`,
+              "--aw-stack-rotation": `${pose.rotation}deg`,
+              "--aw-stack-depth": depth,
+              "--aw-reveal-delay": `${Math.min(depth, 6) * 18}ms`,
+              zIndex: pose.zIndex,
+            } as CSSProperties;
+            return (
+              <span
+                className="aw-photo-card"
+                data-depth={depth}
+                data-photo-index={slotIndex}
+                data-stack-depth={depth}
+                data-slot={slotIndex}
+                key={`photo-slot-${slotIndex}-${path || "empty"}`}
+                style={style}
+              >
+                {path ? (
+                  <img
+                    src={mediaSource(path)}
+                    alt={`${honor.event} photograph ${slotIndex + 1} of ${slotCount}`}
+                    decoding="async"
+                  />
+                ) : (
+                  <span className="aw-empty-photo">
+                    <span className="aw-photo-empty-mark" aria-hidden="true">—</span>
+                    <span>PHOTO NOT ADDED YET</span>
+                    <small>SLOT {String(slotIndex + 1).padStart(2, "0")}</small>
+                  </span>
+                )}
+              </span>
+            );
+          })}
         </span>
         <span className="aw-envelope-paper" aria-hidden="true">
           <span className="aw-envelope-pocket" />
           <span className="aw-envelope-flap" />
           <span className="aw-envelope-seal">✦</span>
         </span>
-        <span className="aw-envelope-cta">{isOpen ? "CLOSE ENVELOPE" : "OPEN ENVELOPE"}</span>
+        <span className="aw-envelope-cta">{isOpen ? "SHUFFLE PHOTOS" : "OPEN ENVELOPE"}</span>
       </button>
 
       <div className="aw-photo-nav" aria-label={`${honor.event} photo navigation`} aria-hidden={!isOpen}>
-        <button type="button" onClick={() => movePhoto(-1)} aria-label="Show previous photo" disabled={!isOpen}>PREV</button>
+        <button type="button" onClick={() => shuffleBy(-1)} aria-label="Show previous photo" disabled={!isOpen || shufflePhase !== "idle"}>PREV</button>
         <span aria-live="polite">{String(photoIndex + 1).padStart(2, "0")} / {String(slotCount).padStart(2, "0")}</span>
-        <button type="button" onClick={() => movePhoto(1)} aria-label="Show next photo" disabled={!isOpen}>NEXT</button>
+        <button type="button" onClick={() => shuffleBy(1)} aria-label="Show next photo" disabled={!isOpen || shufflePhase !== "idle"}>NEXT</button>
       </div>
       {onClose && (
         <button className="aw-inline-close" type="button" onClick={onClose}>
@@ -151,6 +244,88 @@ function AwardPanel({
       </div>
       <EnvelopeReveal honor={honor} paths={paths} isOpen onToggle={onToggle} onClose={onClose} />
     </section>
+  );
+}
+
+function ArchiveDialog({
+  honor,
+  paths,
+  onClose,
+}: {
+  honor: HonorWithId;
+  paths: string[];
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
+  const titleId = `aw-dialog-title-${honor.id}`;
+  const descriptionId = `aw-dialog-description-${honor.id}`;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  return (
+    <dialog
+      className="aw-archive-dialog"
+      id={`aw-panel-${honor.id}`}
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      tabIndex={-1}
+      onKeyDown={event => {
+        if (event.key !== "Tab") return;
+        const dialog = event.currentTarget;
+        const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )).filter(control => control.getClientRects().length > 0 && getComputedStyle(control).visibility !== "hidden");
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first) {
+          event.preventDefault();
+          dialog.focus();
+        } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
+      onCancel={event => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={event => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="aw-dialog-card">
+        <button className="aw-dialog-close" type="button" onClick={onClose} aria-label={`Close ${honor.event} archive record`}>
+          <span aria-hidden="true">×</span>
+        </button>
+        <div className="aw-dialog-meta">
+          <span className="st-eyebrow">ARCHIVE RECORD · {honorLabel(honor)} · {displayDate(honor)}</span>
+          <h3 id={titleId}>{honor.event}</h3>
+          <p id={descriptionId} className="aw-dialog-instruction">Open the envelope, then click the photo stack to shuffle.</p>
+          {honor.detail && <p className="aw-dialog-detail">{honor.detail}</p>}
+        </div>
+        <EnvelopeReveal
+          honor={honor}
+          paths={paths}
+          isOpen={isEnvelopeOpen}
+          onToggle={() => setIsEnvelopeOpen(true)}
+        />
+      </div>
+    </dialog>
   );
 }
 
@@ -200,7 +375,7 @@ export default function Awards() {
   }, [selectedId]);
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedId || selectedArchive) return;
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -209,7 +384,7 @@ export default function Awards() {
     }
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, [selectedId]);
+  }, [selectedArchive, selectedId]);
 
   function openAward(honor: HonorWithId, event: MouseEvent<HTMLButtonElement>) {
     if (selectedId !== honor.id) triggerRef.current = event.currentTarget;
@@ -262,6 +437,7 @@ export default function Awards() {
             paths={mediaById[latest.id] || []}
             isOpen={selectedIsLatest}
             onToggle={event => openAward(latest, event)}
+            onClose={closeAward}
           />
         </div>
       </article>
@@ -320,15 +496,15 @@ export default function Awards() {
               </li>
             ))}
           </ol>
-          {selectedArchive && (
-            <AwardPanel
-              honor={selectedArchive}
-              paths={mediaById[selectedArchive.id] || []}
-              onToggle={event => openAward(selectedArchive, event)}
-              onClose={closeAward}
-            />
-          )}
         </details>
+      )}
+
+      {selectedArchive && (
+        <ArchiveDialog
+          honor={selectedArchive}
+          paths={mediaById[selectedArchive.id] || []}
+          onClose={closeAward}
+        />
       )}
 
       <footer className="aw-count-footer" aria-label="Competition placement totals">
