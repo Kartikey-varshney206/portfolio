@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
 // Utility function 'cn' (classnames) - implemented directly to resolve import error
 function cn(...inputs: (string | undefined | null | boolean)[]) {
@@ -37,6 +37,7 @@ export interface SmoothCursorProps {
   onCursorEnter?: () => void;
   onCursorLeave?: () => void;
   disabled?: boolean;
+  directPosition?: boolean;
 }
 
 const DefaultCursorSVG: FC<{ size?: number; color?: string; className?: string }> = ({
@@ -128,13 +129,17 @@ export function SmoothCursor({
   onCursorEnter,
   onCursorLeave,
   disabled = false,
+  directPosition = false,
 }: SmoothCursorProps) {
   const [isMoving, setIsMoving] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
+  const [hasPosition, setHasPosition] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
   const [trail, setTrail] = useState<Position[]>([]);
 
   const lastMousePos = useRef<Position>({ x: 0, y: 0 });
+  const pendingMousePos = useRef<Position | null>(null);
+  const hasPositionRef = useRef(false);
   const velocity = useRef<Position>({ x: 0, y: 0 });
   const lastUpdateTime = useRef(Date.now());
   const previousAngle = useRef(0);
@@ -142,6 +147,10 @@ export function SmoothCursor({
 
   const cursorX = useSpring(0, springConfig);
   const cursorY = useSpring(0, springConfig);
+  const directCursorX = useMotionValue(0);
+  const directCursorY = useMotionValue(0);
+  const positionX = directPosition ? directCursorX : cursorX;
+  const positionY = directPosition ? directCursorY : cursorY;
   const rotation = useSpring(0, {
     ...springConfig,
     damping: 60,
@@ -184,6 +193,8 @@ export function SmoothCursor({
     };
 
     const findMagneticElement = (x: number, y: number) => {
+      if (magneticDistance <= 0) return null;
+
       const elements = document.querySelectorAll(magneticElements);
 
       // Fix: Convert NodeListOf<Element> to an array for reliable iteration
@@ -202,8 +213,8 @@ export function SmoothCursor({
       return null;
     };
 
-    const smoothMouseMove = (e: MouseEvent) => {
-      let currentPos = { x: e.clientX, y: e.clientY };
+    const smoothMouseMove = (position: Position) => {
+      let currentPos = position;
 
       // Check for magnetic elements
       const magneticTarget = findMagneticElement(currentPos.x, currentPos.y);
@@ -222,8 +233,18 @@ export function SmoothCursor({
         Math.pow(velocity.current.x, 2) + Math.pow(velocity.current.y, 2),
       );
 
-      cursorX.set(currentPos.x);
-      cursorY.set(currentPos.y);
+      if (directPosition) {
+        directCursorX.set(currentPos.x);
+        directCursorY.set(currentPos.y);
+      } else {
+        cursorX.set(currentPos.x);
+        cursorY.set(currentPos.y);
+      }
+
+      if (!hasPositionRef.current) {
+        hasPositionRef.current = true;
+        setHasPosition(true);
+      }
 
       onCursorMove?.(currentPos);
 
@@ -261,6 +282,8 @@ export function SmoothCursor({
     const handleMouseLeave = function () {
       if (hideOnLeave) {
         setIsVisible(false);
+        hasPositionRef.current = false;
+        setHasPosition(false);
       }
       onCursorLeave?.();
     };
@@ -281,11 +304,22 @@ export function SmoothCursor({
 
     let rafId = 0;
     const throttledMouseMove = function (e: MouseEvent) {
+      pendingMousePos.current = { x: e.clientX, y: e.clientY };
+      if (directPosition && magneticDistance <= 0) {
+        directCursorX.set(e.clientX);
+        directCursorY.set(e.clientY);
+        if (!hasPositionRef.current) {
+          hasPositionRef.current = true;
+          setHasPosition(true);
+        }
+      }
       if (rafId) return;
 
       rafId = requestAnimationFrame(function () {
-        smoothMouseMove(e);
         rafId = 0;
+        const nextPosition = pendingMousePos.current;
+        pendingMousePos.current = null;
+        if (nextPosition) smoothMouseMove(nextPosition);
       });
     };
 
@@ -304,10 +338,13 @@ export function SmoothCursor({
       document.removeEventListener("mouseup", handleMouseUp);
       document.body.style.cursor = "auto";
       if (rafId) cancelAnimationFrame(rafId);
+      pendingMousePos.current = null;
     };
   }, [
     cursorX,
     cursorY,
+    directCursorX,
+    directCursorY,
     rotation,
     scale,
     disabled,
@@ -318,12 +355,13 @@ export function SmoothCursor({
     hideOnLeave,
     magneticDistance,
     magneticElements,
+    directPosition,
     onCursorMove,
     onCursorEnter,
     onCursorLeave
   ]);
 
-  if (disabled || !isVisible) return null;
+  if (disabled || !isVisible || !hasPosition) return null;
 
   return (
     <>
@@ -352,8 +390,8 @@ export function SmoothCursor({
       <motion.div
         style={{
           position: "fixed",
-          left: cursorX,
-          top: cursorY,
+          x: positionX,
+          y: positionY,
           translateX: "-50%",
           translateY: "-50%",
           rotate: rotateOnMove ? rotation : 0,

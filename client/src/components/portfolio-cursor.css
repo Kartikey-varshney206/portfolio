@@ -59,3 +59,10 @@ html[data-cursor-state='interactive'] .kv-smooth-cursor__core {
     transition: none;
   }
 }
+
+/* Native dialogs live above ordinary z-index layers; use a reliable native pointer there. */
+html.has-smooth-cursor:has(dialog[open]) body,
+html.has-smooth-cursor:has(dialog[open]) body *{cursor:auto!important}
+html.has-smooth-cursor:has(dialog[open]) :is(a,button,summary,[role="button"]){cursor:pointer!important}
+html.has-smooth-cursor:has(dialog[open]) :is(input,textarea){cursor:text!important}
+html.has-smooth-cursor:has(dialog[open]) .portfolio-smooth-cursor{visibility:hidden}

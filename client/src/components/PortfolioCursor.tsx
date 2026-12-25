@@ -53,6 +53,7 @@ export default function PortfolioCursor() {
     rotateOnMove={false}
     scaleOnClick
     glowEffect={false}
+    directPosition
     magneticDistance={0}
     magneticElements="[data-smooth-magnetic]"
     onCursorMove={updateCursorState}
