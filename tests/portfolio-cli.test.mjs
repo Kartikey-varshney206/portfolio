@@ -334,6 +334,8 @@ test('latest ATME victory remains a winner record without inventing its exact nu
   const { honors, honorCounts } = require(join(out, 'editorial/studioData.js'));
   const latest = honors.find(honor => honor.latest);
   assert.equal(latest.id, 'atme-mysuru');
+  assert.equal(latest.event, 'Tech Avishkar 3.0');
+  assert.equal(latest.detail, 'ATME College of Engineering · Mysuru');
   assert.equal(latest.rank, 'Winner');
   assert.equal(honorCounts.Winner, 1);
 });

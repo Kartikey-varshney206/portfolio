@@ -16,7 +16,7 @@ After adding files, restart the dev server or wait for its automatic reload. Reb
 
 | Folder | Record |
 | --- | --- |
-| `atme-mysuru/` | Recent hackathon win at ATME College of Engineering, Mysuru |
+| `atme-mysuru/` | Tech Avishkar 3.0 — ATME College of Engineering, Mysuru |
 | `virtuovation-2/` | Virtuovation 2.0 AR/VR Hackathon |
 | `build-bengaluru-2/` | Build Bengaluru 2.0 Hackathon |
 | `genblaze/` | GenBLAZE Hackathon |

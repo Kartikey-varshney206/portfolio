@@ -7,7 +7,7 @@ export { domains } from "./skillData";
 
 export type Honor = { id: string; rank: string; event: string; detail?: string; latest?: boolean; date?: string };
 export const honors: Honor[] = [
-  { id: "atme-mysuru", rank: "Winner", event: "Hackathon win · ATME, Mysuru", detail: "ATME College of Engineering · Mysuru", latest: true },
+  { id: "atme-mysuru", rank: "Winner", event: "Tech Avishkar 3.0", detail: "ATME College of Engineering · Mysuru", latest: true },
   { id: "virtuovation-2", rank: "1st", event: "Virtuovation 2.0 AR/VR Hackathon" },
   { id: "build-bengaluru-2", rank: "1st", event: "Build Bengaluru 2.0 Hackathon" },
   { id: "genblaze", rank: "1st", event: "GenBLAZE Hackathon" },

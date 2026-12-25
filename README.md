@@ -29,7 +29,7 @@ For a phone on the same Wi-Fi, use `pnpm dev:static` and open the Network URL sh
 ## What changed
 
 - The portfolio cursor tracks the latest pointer position directly instead of trailing behind with a position spring. The ring/hover style stays; touch and reduced-motion users retain the native cursor.
-- Achievements move directly below the hero into a larger **Podium of fame** section, led by the reported hackathon win at **ATME College of Engineering, Mysuru**. Other honors remain in a compact expandable archive.
+- Achievements move directly below the hero into a larger **Podium of fame** section, led by the reported **Tech Avishkar 3.0** hackathon win at **ATME College of Engineering, Mysuru**. Other honors remain in a compact expandable archive.
 - Every achievement opens an accessible photo overlay with subtly tilted, brown-paper-backed photo cards. Landscape and portrait pictures are contained without cropping or photo color filters. Original files are not recompressed.
 - The duck game is removed. The separate making story is shortened from 640 to 200 viewport heights. Skills details and the build-method details start collapsed.
 - Computing, AI/ML, and software skills lead; hardware follows the computing domains. Requested ML and deep-learning methods are included as self-reported experience, separate from project evidence.
@@ -44,7 +44,7 @@ For a phone on the same Wi-Fi, use `pnpm dev:static` and open the Network URL sh
 - Tools, in orbit uses the requested marks: HTML, CSS, JavaScript, TypeScript, Python, Java, C++, C, Kotlin, Stitch, Figma, Docker, ElevenLabs, MongoDB, Databricks, TensorFlow, Keras, Gradle, Neo4j, Kubernetes, Raspberry Pi, and Arduino. “Sensorflow” and “Karas” are interpreted as TensorFlow and Keras.
 - Idle marks float on varied paths. After following the pointer, they ease slowly back to their scattered positions, without a line trace. Reduced-motion users retain a still layout.
 
-The precise official name/date/prize details of the new Mysuru event were not supplied, so the card uses a descriptive title and `Winner` rather than inventing a first-place rank or exact date. Royal School's exact grade range was also not specified. The undergraduate date range is preserved from the previous portfolio.
+The Mysuru hackathon name, **Tech Avishkar 3.0**, was supplied by the portfolio owner. Its exact date and numbered placing were not supplied, so the card retains `Winner` rather than inventing a first-place rank or exact date. Its achievement ID and photo folder remain `atme-mysuru` so existing photos stay linked. Royal School's exact grade range was also not specified. The undergraduate date range is preserved from the previous portfolio.
 
 ## Add achievement photos — no source changes required
 
