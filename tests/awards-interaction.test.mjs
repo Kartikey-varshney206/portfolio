@@ -5,20 +5,20 @@ import { readFileSync } from 'node:fs';
 const component = readFileSync(new URL('../client/src/editorial/Awards.tsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../client/src/editorial/awards.css', import.meta.url), 'utf8');
 
-test('achievement photos cannot navigate to original images or open new tabs', () => {
+test('achievement photos cannot navigate to original files, new tabs, or browser fullscreen', () => {
   assert.doesNotMatch(component, /<a(?:\s|>)/);
   assert.doesNotMatch(component, /target\s*=\s*["']_blank["']|window\.open\s*\(/);
   assert.doesNotMatch(component, /OPEN ORIGINAL|Open original photo|Click a photo to open/);
   assert.doesNotMatch(component, /requestFullscreen\s*\(/);
 });
 
-test('highlighted hackathons retain inline panels while archived records use an accessible overlay', () => {
-  assert.match(component, /selectedPodium\s*&&/);
-  assert.match(component, /selectedArchive\s*&&/);
-  assert.match(component, /aw-inline-panel/);
+test('every hackathon uses one shared accessible envelope overlay rather than inline panels', () => {
+  assert.match(component, /selected\s*&&/);
+  assert.match(component, /<EnvelopeDialog(?:\s|>)/);
+  assert.doesNotMatch(component, /AwardPanel|ArchiveDialog|selectedPodium|selectedArchive|aw-inline-panel/);
   assert.match(component, /<dialog(?:\s|>)/);
   assert.match(component, /\.showModal\s*\(/);
-  assert.match(component, /aria-labelledby/);
+  assert.match(component, /aria-label(?:ledby)?=/);
   assert.match(component, /onCancel|addEventListener\(["']cancel/);
 });
 
@@ -47,4 +47,19 @@ test('opening and shuffling have separate animation phases and timers are cleare
   assert.doesNotMatch(styles, /\.is-open\s+\.aw-photo-card\s*\{[^}]*animation\s*:\s*aw-photo-stack-lift/);
   assert.match(component, /clearTimeout\(shuffleTimerRef\.current\)/);
   assert.match(component, /clearTimeout\(revealTimerRef\.current\)/);
+});
+
+test('modest photo zoom has a separate accessible control and is not a fullscreen viewer', () => {
+  assert.match(component, /Zoom photo/);
+  assert.match(component, /aria-pressed/);
+  assert.match(component, /data-zoomed/);
+  const factors = [...styles.matchAll(/scale\((1\.\d+)\)/g)].map(match => Number(match[1]));
+  assert.ok(factors.some(scale => scale >= 1.05 && scale <= 1.25), 'photo zoom should be a modest enlargement');
+});
+
+test('zoomed outside clicks are handled before overlay dismissal', () => {
+  assert.match(component, /onClickCapture/);
+  assert.match(component, /getBoundingClientRect\(\)/);
+  assert.match(component, /stopPropagation\(\)/);
+  assert.match(component, /onCancel/);
 });

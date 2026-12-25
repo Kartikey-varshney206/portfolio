@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { honorCounts, honors } from "./studioData";
 import { usePortfolioMedia } from "../components/usePortfolioMedia";
 import "./awards.css";
@@ -72,31 +72,41 @@ function photoStackPose(depth: number, slotCount: number): PhotoStackPose {
   };
 }
 
-function EnvelopeReveal({
-  honor,
-  paths,
-  isOpen,
-  onToggle,
-  onClose,
-}: {
+export type EnvelopeRevealHandle = {
+  isZoomed: () => boolean;
+  resetZoom: () => void;
+  toggleZoom: () => void;
+};
+
+type EnvelopeRevealProps = {
   honor: HonorWithId;
   paths: string[];
   isOpen: boolean;
   onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
-  onClose?: () => void;
-}) {
+};
+
+const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(function EnvelopeReveal({
+  honor,
+  paths,
+  isOpen,
+  onToggle,
+}, ref) {
   const slotCount = Math.max(3, paths.length);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [shufflePhase, setShufflePhase] = useState<ShufflePhase>("idle");
   const [isRevealing, setIsRevealing] = useState(isOpen);
+  const [isZoomed, setIsZoomed] = useState(false);
   const shuffleTimerRef = useRef<number | undefined>(undefined);
   const revealTimerRef = useRef<number | undefined>(undefined);
   const panelId = `aw-panel-${honor.id}`;
   const order = useMemo(() => photoStackIndices(slotCount, photoIndex), [photoIndex, slotCount]);
+  const frontPath = paths[photoIndex]?.trim();
+  const canZoom = isOpen && !isRevealing && shufflePhase === "idle" && Boolean(frontPath);
 
   useEffect(() => {
     setPhotoIndex(0);
     setShufflePhase("idle");
+    setIsZoomed(false);
     const shouldReveal = isOpen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setIsRevealing(shouldReveal);
     if (shouldReveal) revealTimerRef.current = window.setTimeout(() => setIsRevealing(false), 1400);
@@ -106,10 +116,30 @@ function EnvelopeReveal({
     };
   }, [honor.id, isOpen]);
 
+  useEffect(() => {
+    if (!canZoom && isZoomed) setIsZoomed(false);
+  }, [canZoom, isZoomed]);
+
+  function resetZoom() {
+    setIsZoomed(false);
+  }
+
+  function toggleZoom() {
+    if (!canZoom) return;
+    setIsZoomed(current => !current);
+  }
+
+  useImperativeHandle(ref, () => ({
+    isZoomed: () => isZoomed,
+    resetZoom,
+    toggleZoom,
+  }), [isZoomed, canZoom]);
+
   function shuffleBy(direction: number) {
     if (shufflePhase !== "idle") return;
     if (revealTimerRef.current !== undefined) window.clearTimeout(revealTimerRef.current);
     setIsRevealing(false);
+    setIsZoomed(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhotoIndex(current => (current + direction + slotCount) % slotCount);
       return;
@@ -124,6 +154,8 @@ function EnvelopeReveal({
 
   function handleSceneClick(event: MouseEvent<HTMLButtonElement>) {
     if (isOpen) {
+      // The scene remains the single-click shuffle target. A zoomed photo first
+      // returns to its normal stack pose, then advances the same shuffle loop.
       shuffleBy(1);
       return;
     }
@@ -136,6 +168,7 @@ function EnvelopeReveal({
     isRevealing ? "is-revealing" : "",
     shufflePhase === "moving" ? "is-shuffling" : "",
     shufflePhase === "settling" ? "is-settling" : "",
+    isZoomed ? "is-zoomed" : "",
   ].filter(Boolean).join(" ");
 
   return (
@@ -144,6 +177,7 @@ function EnvelopeReveal({
       data-photo-count={slotCount}
       data-front-index={photoIndex}
       data-shuffle-phase={shufflePhase}
+      data-zoomed={isZoomed}
     >
       <button
         className="aw-envelope-scene"
@@ -205,15 +239,23 @@ function EnvelopeReveal({
         <button type="button" onClick={() => shuffleBy(-1)} aria-label="Show previous photo" disabled={!isOpen || shufflePhase !== "idle"}>PREV</button>
         <span aria-live="polite">{String(photoIndex + 1).padStart(2, "0")} / {String(slotCount).padStart(2, "0")}</span>
         <button type="button" onClick={() => shuffleBy(1)} aria-label="Show next photo" disabled={!isOpen || shufflePhase !== "idle"}>NEXT</button>
-      </div>
-      {onClose && (
-        <button className="aw-inline-close" type="button" onClick={onClose}>
-          CLOSE ENVELOPE <span aria-hidden="true">×</span>
+        <button
+          className="aw-zoom-button"
+          type="button"
+          onClick={toggleZoom}
+          aria-label={isZoomed ? "Reset photo" : "Zoom photo"}
+          aria-pressed={isZoomed}
+          aria-keyshortcuts="Z"
+          data-aw-zoom-control="true"
+          hidden={!canZoom}
+          disabled={!canZoom}
+        >
+          {isZoomed ? "RESET" : "ZOOM"}
         </button>
-      )}
+      </div>
     </div>
   );
-}
+});
 
 function HonorMeta({ honor }: { honor: HonorWithId }) {
   return (
@@ -224,30 +266,7 @@ function HonorMeta({ honor }: { honor: HonorWithId }) {
   );
 }
 
-function AwardPanel({
-  honor,
-  paths,
-  onToggle,
-  onClose,
-}: {
-  honor: HonorWithId;
-  paths: string[];
-  onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
-  onClose: () => void;
-}) {
-  return (
-    <section className="aw-inline-panel" id={`aw-panel-${honor.id}`} aria-label={`${honor.event} photo envelope`}>
-      <div className="aw-inline-meta">
-        <span className="st-eyebrow">{honorLabel(honor)} · {displayDate(honor)}</span>
-        <h4>{honor.event}</h4>
-        <p>{honor.detail || "A competition record, kept close to the work."}</p>
-      </div>
-      <EnvelopeReveal honor={honor} paths={paths} isOpen onToggle={onToggle} onClose={onClose} />
-    </section>
-  );
-}
-
-function ArchiveDialog({
+function EnvelopeDialog({
   honor,
   paths,
   onClose,
@@ -257,9 +276,8 @@ function ArchiveDialog({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const envelopeRef = useRef<EnvelopeRevealHandle | null>(null);
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
-  const titleId = `aw-dialog-title-${honor.id}`;
-  const descriptionId = `aw-dialog-description-${honor.id}`;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -278,10 +296,14 @@ function ArchiveDialog({
       className="aw-archive-dialog"
       id={`aw-panel-${honor.id}`}
       ref={dialogRef}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
+      aria-label={`${honor.event} photo envelope`}
       tabIndex={-1}
       onKeyDown={event => {
+        if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === "z") {
+          event.preventDefault();
+          envelopeRef.current?.toggleZoom();
+          return;
+        }
         if (event.key !== "Tab") return;
         const dialog = event.currentTarget;
         const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
@@ -301,24 +323,40 @@ function ArchiveDialog({
         }
       }}
       onCancel={event => {
+        if (envelopeRef.current?.isZoomed()) {
+          event.preventDefault();
+          envelopeRef.current.resetZoom();
+          return;
+        }
         event.preventDefault();
         onClose();
+      }}
+      onClickCapture={event => {
+        const envelope = envelopeRef.current;
+        if (!envelope?.isZoomed()) return;
+        const target = event.target as HTMLElement;
+        if (target.closest("[data-aw-zoom-control='true'], .aw-dialog-close")) return;
+        const frontCard = dialogRef.current?.querySelector<HTMLElement>('.aw-photo-card[data-stack-depth="0"]');
+        const rect = frontCard?.getBoundingClientRect();
+        const keyboardPhotoClick = event.detail === 0 && Boolean(target.closest(".aw-envelope-scene"));
+        const insideFrontCard = keyboardPhotoClick || Boolean(rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
+        if (!insideFrontCard) {
+          event.preventDefault();
+          event.stopPropagation();
+          envelope.resetZoom();
+        }
       }}
       onClick={event => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div className="aw-dialog-card">
-        <button className="aw-dialog-close" type="button" onClick={onClose} aria-label={`Close ${honor.event} archive record`}>
+        <button className="aw-dialog-close" type="button" onClick={onClose} aria-label={`Close ${honor.event} photo envelope`}>
           <span aria-hidden="true">×</span>
         </button>
-        <div className="aw-dialog-meta">
-          <span className="st-eyebrow">ARCHIVE RECORD · {honorLabel(honor)} · {displayDate(honor)}</span>
-          <h3 id={titleId}>{honor.event}</h3>
-          <p id={descriptionId} className="aw-dialog-instruction">Open the envelope, then click the photo stack to shuffle.</p>
-          {honor.detail && <p className="aw-dialog-detail">{honor.detail}</p>}
-        </div>
+        <div className="aw-dialog-halo" aria-hidden="true" />
         <EnvelopeReveal
+          ref={envelopeRef}
           honor={honor}
           paths={paths}
           isOpen={isEnvelopeOpen}
@@ -353,13 +391,10 @@ export default function Awards() {
       .sort((a, b) => (rankWeight[a.rank] ?? 9) - (rankWeight[b.rank] ?? 9));
     return [...preferred, ...remaining.filter(honor => !preferred.includes(honor))].slice(0, 2);
   }, [latest, records]);
-
   const podiumIds = new Set([latest?.id, ...podium.map(honor => honor.id)]);
   const archive = records.filter(honor => !podiumIds.has(honor.id));
   const selected = selectedId ? records.find(honor => honor.id === selectedId) : undefined;
   const selectedIsLatest = selected?.id === latest?.id;
-  const selectedPodium = selected && podium.some(honor => honor.id === selected.id) ? selected : undefined;
-  const selectedArchive = selected && archive.some(honor => honor.id === selected.id) ? selected : undefined;
 
   useEffect(() => {
     if (selectedId) {
@@ -373,18 +408,6 @@ export default function Awards() {
       triggerRef.current = null;
     }
   }, [selectedId]);
-
-  useEffect(() => {
-    if (!selectedId || selectedArchive) return;
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setSelectedId(null);
-      }
-    }
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [selectedArchive, selectedId]);
 
   function openAward(honor: HonorWithId, event: MouseEvent<HTMLButtonElement>) {
     if (selectedId !== honor.id) triggerRef.current = event.currentTarget;
@@ -429,15 +452,14 @@ export default function Awards() {
             {selectedIsLatest ? "CLOSE ENVELOPE" : "OPEN ENVELOPE"} <span aria-hidden="true">↗</span>
           </button>
         </div>
-        <div className="aw-feature-note" id={`aw-panel-${latest.id}`}>
+        <div className="aw-feature-note">
           <span className="st-eyebrow">THE NEWEST MARK</span>
           <p>One more result to carry forward. The record stays specific; the photo archive can grow with it.</p>
           <EnvelopeReveal
             honor={latest}
             paths={mediaById[latest.id] || []}
-            isOpen={selectedIsLatest}
+            isOpen={false}
             onToggle={event => openAward(latest, event)}
-            onClose={closeAward}
           />
         </div>
       </article>
@@ -462,14 +484,6 @@ export default function Awards() {
               </button>
             ))}
           </div>
-          {selectedPodium && (
-            <AwardPanel
-              honor={selectedPodium}
-              paths={mediaById[selectedPodium.id] || []}
-              onToggle={event => openAward(selectedPodium, event)}
-              onClose={closeAward}
-            />
-          )}
         </>
       )}
 
@@ -499,10 +513,10 @@ export default function Awards() {
         </details>
       )}
 
-      {selectedArchive && (
-        <ArchiveDialog
-          honor={selectedArchive}
-          paths={mediaById[selectedArchive.id] || []}
+      {selected && (
+        <EnvelopeDialog
+          honor={selected}
+          paths={mediaById[selected.id] || []}
           onClose={closeAward}
         />
       )}
