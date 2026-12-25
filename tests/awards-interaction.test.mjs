@@ -12,7 +12,12 @@ test('achievement photos cannot navigate to original files, new tabs, or browser
   assert.doesNotMatch(component, /requestFullscreen\s*\(/);
 });
 
-test('every hackathon uses one shared accessible envelope overlay rather than inline panels', () => {
+test('the latest achievement stays inline while other listings share one accessible popup', () => {
+  const inlineFeature = component.slice(component.indexOf('className="aw-feature-note"'), component.indexOf('</article>'));
+  assert.match(inlineFeature, /<EnvelopeReveal/);
+  assert.match(inlineFeature, /isOpen=\{latestEnvelopeOpen\}/);
+  assert.match(inlineFeature, /zoomMode="inline"/);
+  assert.match(component, /if \(honor\.id === latest\?\.id\)\s*\{[\s\S]*?setLatestEnvelopeOpen[\s\S]*?return;/);
   assert.match(component, /selected\s*&&/);
   assert.match(component, /<EnvelopeDialog(?:\s|>)/);
   assert.doesNotMatch(component, /AwardPanel|ArchiveDialog|selectedPodium|selectedArchive|aw-inline-panel/);
@@ -49,12 +54,20 @@ test('opening and shuffling have separate animation phases and timers are cleare
   assert.match(component, /clearTimeout\(revealTimerRef\.current\)/);
 });
 
-test('modest photo zoom has a separate accessible control and is not a fullscreen viewer', () => {
+test('inline photo zoom has a separate accessible control and remains modest', () => {
   assert.match(component, /Zoom photo/);
   assert.match(component, /aria-pressed/);
   assert.match(component, /data-zoomed/);
   const factors = [...styles.matchAll(/scale\((1\.\d+)\)/g)].map(match => Number(match[1]));
   assert.ok(factors.some(scale => scale >= 1.05 && scale <= 1.25), 'photo zoom should be a modest enlargement');
+});
+
+test('popup zoom is a centered 75%-viewport photo view, not a page transform', () => {
+  assert.match(component, /zoomMode === "viewport" && isZoomed && frontPath/);
+  assert.match(component, /className="aw-large-photo"/);
+  assert.match(component, /data-zoom-mode="viewport"/);
+  assert.match(styles, /\.aw-large-photo\s*\{[^}]*position:fixed[^}]*left:50%[^}]*top:50%[^}]*width:75vw[^}]*height:75dvh[^}]*translate\(-50%,-50%\)/);
+  assert.match(styles, /\.aw-large-photo-image img\s*\{[^}]*object-fit:contain/);
 });
 
 test('zoomed outside clicks are handled before overlay dismissal', () => {
