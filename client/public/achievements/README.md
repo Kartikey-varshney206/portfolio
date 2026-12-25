@@ -8,7 +8,9 @@ client/public/achievements/<honor-id>/
 
 Use the honor `id` from `studioData` (for example, `atme-mysuru`, `virtuovation-2`, or `build-bengaluru-2`). Name files in display order with a two-digit prefix: `01.jpg`, `02.webp`, `03.png`, and so on. Supported formats are `png`, `jpg`, `jpeg`, `webp`, `avif`, and `gif`.
 
-The Awards section discovers these public paths through `usePortfolioMedia`; no manually maintained image list belongs here. If a record has fewer than three photos, the dialog keeps three balanced slots and labels the remaining slots **PHOTO NOT ADDED YET**. If it has three or more, every supplied image is shown. Photos preserve portrait/landscape proportions with `object-fit: contain`, and clicking an image opens the original file in a new tab.
+The Awards section discovers these public paths through `usePortfolioMedia`; no manually maintained image list belongs here. Each record has a compact, same-page envelope. Opening it lifts the picture out and settles it on the closed envelope. Photos never open a new tab or full-screen viewer, and there is no enlargement or original-file action.
+
+The envelope keeps at least three slots, browsed one at a time using previous/next controls. Missing slots say **PHOTO NOT ADDED YET** rather than showing fake photos. If three or more real photos are supplied, all are available. Photos preserve portrait/landscape proportions with `object-fit: contain`; the original files are unchanged. Reduced-motion users see the final layout without the reveal animation.
 
 After adding files, restart the dev server or wait for its automatic reload. Rebuild/redeploy for production. Empty folders may be kept with a `.gitkeep` file until photos are available.
 
