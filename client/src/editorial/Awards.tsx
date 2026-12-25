@@ -42,40 +42,82 @@ function honorLabel(honor: HonorWithId) {
   return honor.rank === "Winner" ? "WINNER" : honor.rank.toUpperCase();
 }
 
-function MediaUrl({ path }: { path: string }) {
+function mediaSource(path: string) {
   const value = path.trim();
-  const src = /^(?:https?:)?\/\//.test(value)
+  return /^(?:https?:)?\/\//.test(value)
     ? value
     : `${import.meta.env.BASE_URL}${value.replace(/^\/+/, "")}`;
-  return <img src={src} alt="" loading="lazy" />;
 }
 
-function PhotoSlots({ honor, paths }: { honor: HonorWithId; paths: string[] }) {
+function EnvelopeReveal({
+  honor,
+  paths,
+  isOpen,
+  onToggle,
+  onClose,
+}: {
+  honor: HonorWithId;
+  paths: string[];
+  isOpen: boolean;
+  onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
+  onClose?: () => void;
+}) {
   const slotCount = Math.max(3, paths.length);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const path = paths[photoIndex];
+  const panelId = `aw-panel-${honor.id}`;
+
+  useEffect(() => {
+    if (!isOpen) setPhotoIndex(0);
+  }, [honor.id, isOpen]);
+
+  function movePhoto(direction: number) {
+    setPhotoIndex(current => (current + direction + slotCount) % slotCount);
+  }
+
   return (
-    <div className="aw-photo-grid" aria-label={`${honor.event} photos`}>
-      {Array.from({ length: slotCount }, (_, index) => {
-        const path = paths[index];
-        return path ? (
-          <a
-            className={`aw-photo aw-photo-${(index % 3) + 1}`}
-            href={/^(?:https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open original photo ${index + 1} from ${honor.event} in a new tab`}
-            key={`${path}-${index}`}
-          >
-            <MediaUrl path={path} />
-            <span className="aw-photo-open" aria-hidden="true">OPEN ORIGINAL ↗</span>
-          </a>
-        ) : (
-          <div className={`aw-photo aw-photo-empty aw-photo-${(index % 3) + 1}`} key={`empty-${index}`}>
-            <span className="aw-photo-empty-mark" aria-hidden="true">—</span>
-            <span>PHOTO NOT ADDED YET</span>
-            <small>Slot {String(index + 1).padStart(2, "0")}</small>
-          </div>
-        );
-      })}
+    <div className={`aw-envelope-wrap${isOpen ? " is-open" : ""}`}>
+      <button
+        className="aw-envelope-scene"
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-label={`${isOpen ? "Close" : "Open"} envelope for ${honor.event}`}
+      >
+        <span className="aw-envelope-photo" aria-hidden={!isOpen}>
+          {path ? (
+            <img
+              src={mediaSource(path)}
+              alt={`${honor.event} photograph ${photoIndex + 1} of ${slotCount}`}
+              loading={photoIndex === 0 ? "eager" : "lazy"}
+            />
+          ) : (
+            <span className="aw-empty-photo">
+              <span className="aw-photo-empty-mark" aria-hidden="true">—</span>
+              <span>PHOTO NOT ADDED YET</span>
+              <small>SLOT {String(photoIndex + 1).padStart(2, "0")}</small>
+            </span>
+          )}
+        </span>
+        <span className="aw-envelope-paper" aria-hidden="true">
+          <span className="aw-envelope-pocket" />
+          <span className="aw-envelope-flap" />
+          <span className="aw-envelope-seal">✦</span>
+        </span>
+        <span className="aw-envelope-cta">{isOpen ? "CLOSE ENVELOPE" : "OPEN ENVELOPE"}</span>
+      </button>
+
+      <div className="aw-photo-nav" aria-label={`${honor.event} photo navigation`} aria-hidden={!isOpen}>
+        <button type="button" onClick={() => movePhoto(-1)} aria-label="Show previous photo" disabled={!isOpen}>PREV</button>
+        <span aria-live="polite">{String(photoIndex + 1).padStart(2, "0")} / {String(slotCount).padStart(2, "0")}</span>
+        <button type="button" onClick={() => movePhoto(1)} aria-label="Show next photo" disabled={!isOpen}>NEXT</button>
+      </div>
+      {onClose && (
+        <button className="aw-inline-close" type="button" onClick={onClose}>
+          CLOSE ENVELOPE <span aria-hidden="true">×</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -89,12 +131,34 @@ function HonorMeta({ honor }: { honor: HonorWithId }) {
   );
 }
 
+function AwardPanel({
+  honor,
+  paths,
+  onToggle,
+  onClose,
+}: {
+  honor: HonorWithId;
+  paths: string[];
+  onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
+  onClose: () => void;
+}) {
+  return (
+    <section className="aw-inline-panel" id={`aw-panel-${honor.id}`} aria-label={`${honor.event} photo envelope`}>
+      <div className="aw-inline-meta">
+        <span className="st-eyebrow">{honorLabel(honor)} · {displayDate(honor)}</span>
+        <h4>{honor.event}</h4>
+        <p>{honor.detail || "A competition record, kept close to the work."}</p>
+      </div>
+      <EnvelopeReveal honor={honor} paths={paths} isOpen onToggle={onToggle} onClose={onClose} />
+    </section>
+  );
+}
+
 export default function Awards() {
   const media = usePortfolioMedia();
   const mediaById = media.achievements || {};
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
-  const scrollYRef = useRef(0);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const lastSelectedIdRef = useRef<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const records = useMemo<HonorWithId[]>(
@@ -118,42 +182,38 @@ export default function Awards() {
   const podiumIds = new Set([latest?.id, ...podium.map(honor => honor.id)]);
   const archive = records.filter(honor => !podiumIds.has(honor.id));
   const selected = selectedId ? records.find(honor => honor.id === selectedId) : undefined;
+  const selectedIsLatest = selected?.id === latest?.id;
+  const selectedPodium = selected && podium.some(honor => honor.id === selected.id) ? selected : undefined;
+  const selectedArchive = selected && archive.some(honor => honor.id === selected.id) ? selected : undefined;
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !selected) return;
-
-    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    scrollYRef.current = window.scrollY;
-    const body = document.body;
-    const previous = {
-      overflow: body.style.overflow,
-      position: body.style.position,
-      top: body.style.top,
-      width: body.style.width,
-    };
-    body.style.overflow = "hidden";
-    body.style.position = "fixed";
-    body.style.top = `-${scrollYRef.current}px`;
-    body.style.width = "100%";
-    if (!dialog.open) dialog.showModal();
-    requestAnimationFrame(() => dialog.querySelector<HTMLButtonElement>(".aw-dialog-close")?.focus());
-
-    return () => {
-      if (dialog.open) dialog.close();
-      body.style.overflow = previous.overflow;
-      body.style.position = previous.position;
-      body.style.top = previous.top;
-      body.style.width = previous.width;
-      window.scrollTo({ top: scrollYRef.current, behavior: "instant" });
-      triggerRef.current?.focus({ preventScroll: true });
+    if (selectedId) {
+      lastSelectedIdRef.current = selectedId;
+      return;
+    }
+    if (lastSelectedIdRef.current) {
+      const trigger = triggerRef.current;
+      requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+      lastSelectedIdRef.current = null;
       triggerRef.current = null;
-    };
-  }, [selected]);
+    }
+  }, [selectedId]);
 
-  function openAward(honor: HonorWithId, event: MouseEvent<HTMLElement>) {
-    triggerRef.current = event.currentTarget;
-    setSelectedId(honor.id);
+  useEffect(() => {
+    if (!selectedId) return;
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSelectedId(null);
+      }
+    }
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [selectedId]);
+
+  function openAward(honor: HonorWithId, event: MouseEvent<HTMLButtonElement>) {
+    if (selectedId !== honor.id) triggerRef.current = event.currentTarget;
+    setSelectedId(current => current === honor.id ? null : honor.id);
   }
 
   function closeAward() {
@@ -184,34 +244,57 @@ export default function Awards() {
           <h3 id="aw-feature-title">{latest.event}</h3>
           <p className="aw-feature-rank">{honorLabel(latest)}</p>
           {latest.detail && <p className="aw-feature-detail">{latest.detail}</p>}
-          <button className="aw-open-button" type="button" onClick={event => openAward(latest, event)} aria-haspopup="dialog">
-            OPEN RECORD <span aria-hidden="true">↗</span>
+          <button
+            className="aw-open-button"
+            type="button"
+            onClick={event => openAward(latest, event)}
+            aria-expanded={selectedIsLatest}
+            aria-controls={`aw-panel-${latest.id}`}
+          >
+            {selectedIsLatest ? "CLOSE ENVELOPE" : "OPEN ENVELOPE"} <span aria-hidden="true">↗</span>
           </button>
         </div>
-        <div className="aw-feature-note">
+        <div className="aw-feature-note" id={`aw-panel-${latest.id}`}>
           <span className="st-eyebrow">THE NEWEST MARK</span>
           <p>One more result to carry forward. The record stays specific; the photo archive can grow with it.</p>
+          <EnvelopeReveal
+            honor={latest}
+            paths={mediaById[latest.id] || []}
+            isOpen={selectedIsLatest}
+            onToggle={event => openAward(latest, event)}
+          />
         </div>
       </article>
 
       {podium.length > 0 && (
-        <div className="aw-podium" aria-label="Selected first and second place records">
-          {podium.map((honor, index) => (
-            <button
-              className={`aw-podium-card aw-podium-${index + 2}`}
-              type="button"
-              key={honor.id}
-              onClick={event => openAward(honor, event)}
-              aria-haspopup="dialog"
-            >
-              <span className="aw-podium-step" aria-hidden="true">0{index + 2}</span>
-              <span className="aw-podium-rank">{honorLabel(honor)}</span>
-              <strong>{honor.event}</strong>
-              {honor.detail && <small>{honor.detail}</small>}
-              <span className="aw-card-arrow" aria-hidden="true">↗</span>
-            </button>
-          ))}
-        </div>
+        <>
+          <div className="aw-podium" aria-label="Selected first and second place records">
+            {podium.map((honor, index) => (
+              <button
+                className={`aw-podium-card aw-podium-${index + 2}`}
+                type="button"
+                key={honor.id}
+                onClick={event => openAward(honor, event)}
+                aria-expanded={selected?.id === honor.id}
+                aria-controls={`aw-panel-${honor.id}`}
+              >
+                <span className="aw-podium-step" aria-hidden="true">0{index + 2}</span>
+                <span className="aw-podium-rank">{honorLabel(honor)}</span>
+                <strong>{honor.event}</strong>
+                {honor.detail && <small>{honor.detail}</small>}
+                <span className="aw-card-arrow" aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+          {selectedPodium && (
+            <AwardPanel
+              honor={selectedPodium}
+              paths={mediaById[selectedPodium.id] || []}
+              onToggle={event => openAward(selectedPodium, event)}
+              onClose={closeAward}
+            />
+          )}
+        </>
       )}
 
       {archive.length > 0 && (
@@ -223,7 +306,12 @@ export default function Awards() {
           <ol className="aw-archive-list">
             {archive.map(honor => (
               <li key={honor.id}>
-                <button type="button" onClick={event => openAward(honor, event)} aria-haspopup="dialog">
+                <button
+                  type="button"
+                  onClick={event => openAward(honor, event)}
+                  aria-expanded={selected?.id === honor.id}
+                  aria-controls={`aw-panel-${honor.id}`}
+                >
                   <span className="aw-archive-number">{String(records.indexOf(honor) + 1).padStart(2, "0")}</span>
                   <span className="aw-archive-name"><strong>{honor.event}</strong>{honor.detail && <small>{honor.detail}</small>}</span>
                   <HonorMeta honor={honor} />
@@ -232,6 +320,14 @@ export default function Awards() {
               </li>
             ))}
           </ol>
+          {selectedArchive && (
+            <AwardPanel
+              honor={selectedArchive}
+              paths={mediaById[selectedArchive.id] || []}
+              onToggle={event => openAward(selectedArchive, event)}
+              onClose={closeAward}
+            />
+          )}
         </details>
       )}
 
@@ -245,30 +341,6 @@ export default function Awards() {
         </dl>
         {!!honorCounts.Winner && <p className="aw-count-note"><span>+ {String(honorCounts.Winner).padStart(2, "0")} WINNER</span> Latest ATME Mysuru victory, listed separately from the numbered placements.</p>}
       </footer>
-
-      <dialog
-        className="aw-dialog"
-        ref={dialogRef}
-        aria-labelledby="aw-dialog-title"
-        aria-describedby="aw-dialog-description"
-        onCancel={event => { event.preventDefault(); closeAward(); }}
-        onClick={event => { if (event.target === event.currentTarget) closeAward(); }}
-      >
-        {selected && (
-          <div className="aw-dialog-paper">
-            <div className="aw-dialog-head">
-              <div>
-                <span className="st-eyebrow">{honorLabel(selected)} · {displayDate(selected)}</span>
-                <h2 id="aw-dialog-title">{selected.event}</h2>
-                <p id="aw-dialog-description">{selected.detail || "Competition record and original-quality photo archive."}</p>
-              </div>
-              <button className="aw-dialog-close" type="button" onClick={closeAward} aria-label="Close award record">CLOSE <span aria-hidden="true">×</span></button>
-            </div>
-            <PhotoSlots honor={selected} paths={mediaById[selected.id] || []} />
-            <p className="aw-dialog-footnote">Click a photo to open the original file in a new tab. Empty slots are intentionally left open for the archive.</p>
-          </div>
-        )}
-      </dialog>
     </section>
   );
 }
