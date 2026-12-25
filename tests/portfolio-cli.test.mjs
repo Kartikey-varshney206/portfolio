@@ -320,3 +320,20 @@ test('skill queries return concise summaries and stacks without assigning unrela
   assert.ok(!text(arduino).includes('Smart Blind Stick'));
   assert.equal(actions(arduino).length, 0);
 });
+
+test('podium totals derive from the canonical award ranks including Top 5', () => {
+  const { honors, honorCounts } = require(join(out, 'editorial/studioData.js'));
+  for (const rank of ['1st', '2nd', '3rd', 'Top 5', 'Winner']) {
+    assert.equal(honorCounts[rank] || 0, honors.filter(honor => honor.rank === rank).length);
+  }
+  assert.equal(Object.values(honorCounts).reduce((sum, count) => sum + count, 0), honors.length);
+  assert.deepEqual(['1st','2nd','3rd','Top 5'].map(rank => honorCounts[rank]), [4,3,2,1]);
+});
+
+test('latest ATME victory remains a winner record without inventing its exact numbered rank', () => {
+  const { honors, honorCounts } = require(join(out, 'editorial/studioData.js'));
+  const latest = honors.find(honor => honor.latest);
+  assert.equal(latest.id, 'atme-mysuru');
+  assert.equal(latest.rank, 'Winner');
+  assert.equal(honorCounts.Winner, 1);
+});

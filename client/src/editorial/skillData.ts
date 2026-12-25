@@ -33,6 +33,10 @@ export const domains: SkillDomain[] = [
       { repo: "Hack-Attack-CD", detail: "Workforce Intelligence uses NIM document vision and multi-agent advisory for team planning." },
     ],
     boundary: "Hackathon and experimental project designs, not validated business outcomes or production reliability claims. What-if outputs are estimates.",
+    selfReported: [
+      { technology: "Machine-learning foundations", detail: "User-reported knowledge includes logistic regression, linear regression, K-means, random forest, decision tree, and time-series methods; data cleaning; and feature selection / dimensionality reduction." },
+      { technology: "Deep learning", detail: "User-reported knowledge includes CNN, RNN, and ANN architectures." },
+    ],
   },
   {
     id: "computer-vision", name: "Computer vision", label: "Computer vision",

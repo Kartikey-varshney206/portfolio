@@ -322,7 +322,7 @@ export function runCommand(raw: string, selectedRepo: string | null, history: re
       blocks: [{
         heading: "Kartikey Varshney",
         text: [
-          "B.E. Computer Science Engineering (AI / ML) — AMC Engineering College (2024–2028).",
+          "B.E. Computer Science Engineering (AI / ML) — ATME College of Engineering (2024–2028).",
           "Builds AI/ML systems, native Android apps, computer vision tools, web AR/XR experiences, and embedded hardware prototypes.",
         ].join("\n"),
       }],
@@ -338,7 +338,7 @@ export function runCommand(raw: string, selectedRepo: string | null, history: re
       followUp: "stats",
       blocks: [{
         heading: "Snapshot",
-        text: `${projects.length} curated projects · ${snapshot.repositories} repositories · ${snapshot.languageCategories} languages · ${snapshot.kotlinRepositories} Kotlin repos`,
+        text: `${snapshot.repositories} public repositories (including forks; checked ${snapshot.checkedAt}) · ${projects.length} curated projects.\nCurated source sample: ${snapshot.languageCategories} language categories · ${snapshot.kotlinRepositories} repositories containing Kotlin.`,
       }],
     };
     case "awards": case "honors": return {
