@@ -76,6 +76,7 @@ export type EnvelopeRevealHandle = {
   isZoomed: () => boolean;
   resetZoom: () => void;
   toggleZoom: () => void;
+  focusZoom: () => void;
 };
 
 type EnvelopeRevealProps = {
@@ -83,6 +84,9 @@ type EnvelopeRevealProps = {
   paths: string[];
   isOpen: boolean;
   onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
+  onClose?: () => void;
+  zoomMode: "inline" | "viewport";
+  panelId?: string;
 };
 
 const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(function EnvelopeReveal({
@@ -90,6 +94,9 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
   paths,
   isOpen,
   onToggle,
+  onClose,
+  zoomMode,
+  panelId,
 }, ref) {
   const slotCount = Math.max(3, paths.length);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -98,7 +105,11 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
   const [isZoomed, setIsZoomed] = useState(false);
   const shuffleTimerRef = useRef<number | undefined>(undefined);
   const revealTimerRef = useRef<number | undefined>(undefined);
-  const panelId = `aw-panel-${honor.id}`;
+  const focusTimerRef = useRef<number | undefined>(undefined);
+  const zoomButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const largePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const resolvedPanelId = panelId || `aw-panel-${honor.id}`;
   const order = useMemo(() => photoStackIndices(slotCount, photoIndex), [photoIndex, slotCount]);
   const frontPath = paths[photoIndex]?.trim();
   const canZoom = isOpen && !isRevealing && shufflePhase === "idle" && Boolean(frontPath);
@@ -113,6 +124,7 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
     return () => {
       if (shuffleTimerRef.current !== undefined) window.clearTimeout(shuffleTimerRef.current);
       if (revealTimerRef.current !== undefined) window.clearTimeout(revealTimerRef.current);
+      if (focusTimerRef.current !== undefined) window.clearTimeout(focusTimerRef.current);
     };
   }, [honor.id, isOpen]);
 
@@ -120,8 +132,63 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
     if (!canZoom && isZoomed) setIsZoomed(false);
   }, [canZoom, isZoomed]);
 
+  useEffect(() => {
+    if (zoomMode !== "viewport" || !isZoomed) return;
+    const frame = requestAnimationFrame(() => largePhotoButtonRef.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [isZoomed, zoomMode]);
+
+  useEffect(() => {
+    if (zoomMode !== "inline" || !isOpen) return;
+    function handleInlineKeyDown(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        toggleZoom();
+        return;
+      }
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      if (isZoomed) {
+        resetZoom();
+      } else {
+        onClose?.();
+      }
+    }
+    function handleInlineClick(event: globalThis.MouseEvent) {
+      if (!isZoomed || document.querySelector("dialog[open]")) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (event.detail === 0 || target?.closest('[data-aw-zoom-control="true"], .aw-open-button')) return;
+      const card = wrapRef.current?.querySelector<HTMLElement>('.aw-photo-card[data-stack-depth="0"]');
+      const rect = card?.getBoundingClientRect();
+      if (rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) return;
+      resetZoom();
+      if (target && wrapRef.current?.contains(target)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    document.addEventListener("keydown", handleInlineKeyDown);
+    document.addEventListener("click", handleInlineClick, true);
+    return () => {
+      document.removeEventListener("keydown", handleInlineKeyDown);
+      document.removeEventListener("click", handleInlineClick, true);
+    };
+  }, [canZoom, isOpen, isZoomed, onClose, zoomMode]);
+
   function resetZoom() {
     setIsZoomed(false);
+    focusZoom();
+  }
+
+  function focusZoom() {
+    if (!canZoom) return;
+    if (focusTimerRef.current !== undefined) window.clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = window.setTimeout(() => {
+      const button = zoomButtonRef.current;
+      if (button && !button.hidden && !button.disabled) button.focus({ preventScroll: true });
+    }, 0);
   }
 
   function toggleZoom() {
@@ -133,6 +200,7 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
     isZoomed: () => isZoomed,
     resetZoom,
     toggleZoom,
+    focusZoom,
   }), [isZoomed, canZoom]);
 
   function shuffleBy(direction: number) {
@@ -171,20 +239,28 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
     isZoomed ? "is-zoomed" : "",
   ].filter(Boolean).join(" ");
 
+  function handleLargePhotoClick() {
+    resetZoom();
+    shuffleBy(1);
+  }
+
   return (
     <div
       className={sceneState}
+      ref={wrapRef}
+      id={zoomMode === "inline" ? panelId : undefined}
       data-photo-count={slotCount}
       data-front-index={photoIndex}
       data-shuffle-phase={shufflePhase}
       data-zoomed={isZoomed}
+      data-zoom-mode={zoomMode}
     >
       <button
         className="aw-envelope-scene"
         type="button"
         onClick={handleSceneClick}
         aria-expanded={isOpen}
-        aria-controls={panelId}
+        aria-controls={resolvedPanelId}
         aria-busy={shufflePhase !== "idle"}
         aria-label={isOpen ? `Shuffle photos for ${honor.event}` : `Open envelope for ${honor.event}`}
       >
@@ -241,6 +317,7 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
         <button type="button" onClick={() => shuffleBy(1)} aria-label="Show next photo" disabled={!isOpen || shufflePhase !== "idle"}>NEXT</button>
         <button
           className="aw-zoom-button"
+          ref={zoomButtonRef}
           type="button"
           onClick={toggleZoom}
           aria-label={isZoomed ? "Reset photo" : "Zoom photo"}
@@ -253,6 +330,20 @@ const EnvelopeReveal = forwardRef<EnvelopeRevealHandle, EnvelopeRevealProps>(fun
           {isZoomed ? "RESET" : "ZOOM"}
         </button>
       </div>
+
+      {zoomMode === "viewport" && isZoomed && frontPath && (
+        <div className="aw-large-photo" data-zoom-mode="viewport" role="group" aria-label={`${honor.event} enlarged photograph`} onClick={event => {
+          if (event.target === event.currentTarget) resetZoom();
+        }}>
+          <button className="aw-large-photo-image" ref={largePhotoButtonRef} type="button" onClick={handleLargePhotoClick} aria-label="Return to photo stack and show next photo">
+            <img src={mediaSource(frontPath)} alt={`${honor.event} enlarged photograph ${photoIndex + 1} of ${slotCount}`} decoding="async" />
+          </button>
+          <div className="aw-large-photo-actions">
+            <button type="button" onClick={resetZoom}>RESET PHOTO</button>
+            <button type="button" onClick={onClose} aria-label={`Close ${honor.event} photo envelope`}>CLOSE</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 });
@@ -306,14 +397,21 @@ function EnvelopeDialog({
         }
         if (event.key !== "Tab") return;
         const dialog = event.currentTarget;
+        const isZoomed = envelopeRef.current?.isZoomed() ?? false;
+        const focusSelector = isZoomed
+          ? '.aw-large-photo button:not([disabled]), .aw-dialog-close'
+          : 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
         const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        )).filter(control => control.getClientRects().length > 0 && getComputedStyle(control).visibility !== "hidden");
+          focusSelector,
+        )).filter(control => !control.hidden && control.getClientRects().length > 0 && getComputedStyle(control).visibility !== "hidden" && getComputedStyle(control).display !== "none");
         const first = controls[0];
         const last = controls[controls.length - 1];
         if (!first) {
           event.preventDefault();
           dialog.focus();
+        } else if (!controls.includes(document.activeElement as HTMLElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
         } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
           event.preventDefault();
           last.focus();
@@ -335,7 +433,7 @@ function EnvelopeDialog({
         const envelope = envelopeRef.current;
         if (!envelope?.isZoomed()) return;
         const target = event.target as HTMLElement;
-        if (target.closest("[data-aw-zoom-control='true'], .aw-dialog-close")) return;
+        if (target.closest("[data-aw-zoom-control='true'], .aw-dialog-close, .aw-large-photo")) return;
         const frontCard = dialogRef.current?.querySelector<HTMLElement>('.aw-photo-card[data-stack-depth="0"]');
         const rect = frontCard?.getBoundingClientRect();
         const keyboardPhotoClick = event.detail === 0 && Boolean(target.closest(".aw-envelope-scene"));
@@ -355,13 +453,15 @@ function EnvelopeDialog({
           <span aria-hidden="true">×</span>
         </button>
         <div className="aw-dialog-halo" aria-hidden="true" />
-        <EnvelopeReveal
-          ref={envelopeRef}
-          honor={honor}
-          paths={paths}
-          isOpen={isEnvelopeOpen}
-          onToggle={() => setIsEnvelopeOpen(true)}
-        />
+          <EnvelopeReveal
+            ref={envelopeRef}
+            honor={honor}
+            paths={paths}
+            isOpen={isEnvelopeOpen}
+            onToggle={() => setIsEnvelopeOpen(true)}
+            onClose={onClose}
+            zoomMode="viewport"
+          />
       </div>
     </dialog>
   );
@@ -371,8 +471,10 @@ export default function Awards() {
   const media = usePortfolioMedia();
   const mediaById = media.achievements || {};
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const latestTriggerRef = useRef<HTMLButtonElement | null>(null);
   const lastSelectedIdRef = useRef<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [latestEnvelopeOpen, setLatestEnvelopeOpen] = useState(false);
 
   const records = useMemo<HonorWithId[]>(
     () => (honors as HonorRecord[]).map((honor, index) => ({
@@ -394,7 +496,6 @@ export default function Awards() {
   const podiumIds = new Set([latest?.id, ...podium.map(honor => honor.id)]);
   const archive = records.filter(honor => !podiumIds.has(honor.id));
   const selected = selectedId ? records.find(honor => honor.id === selectedId) : undefined;
-  const selectedIsLatest = selected?.id === latest?.id;
 
   useEffect(() => {
     if (selectedId) {
@@ -410,12 +511,22 @@ export default function Awards() {
   }, [selectedId]);
 
   function openAward(honor: HonorWithId, event: MouseEvent<HTMLButtonElement>) {
+    if (honor.id === latest?.id) {
+      latestTriggerRef.current = event.currentTarget;
+      setLatestEnvelopeOpen(current => !current);
+      return;
+    }
     if (selectedId !== honor.id) triggerRef.current = event.currentTarget;
     setSelectedId(current => current === honor.id ? null : honor.id);
   }
 
   function closeAward() {
     setSelectedId(null);
+  }
+
+  function closeLatestEnvelope() {
+    setLatestEnvelopeOpen(false);
+    requestAnimationFrame(() => latestTriggerRef.current?.focus({ preventScroll: true }));
   }
 
   if (!latest) return null;
@@ -446,10 +557,10 @@ export default function Awards() {
             className="aw-open-button"
             type="button"
             onClick={event => openAward(latest, event)}
-            aria-expanded={selectedIsLatest}
+            aria-expanded={latestEnvelopeOpen}
             aria-controls={`aw-panel-${latest.id}`}
           >
-            {selectedIsLatest ? "CLOSE ENVELOPE" : "OPEN ENVELOPE"} <span aria-hidden="true">↗</span>
+            {latestEnvelopeOpen ? "CLOSE ENVELOPE" : "OPEN ENVELOPE"} <span aria-hidden="true">↗</span>
           </button>
         </div>
         <div className="aw-feature-note">
@@ -458,8 +569,11 @@ export default function Awards() {
           <EnvelopeReveal
             honor={latest}
             paths={mediaById[latest.id] || []}
-            isOpen={false}
+            isOpen={latestEnvelopeOpen}
             onToggle={event => openAward(latest, event)}
+            onClose={closeLatestEnvelope}
+            zoomMode="inline"
+            panelId={`aw-panel-${latest.id}`}
           />
         </div>
       </article>
