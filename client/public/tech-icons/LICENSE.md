@@ -28,3 +28,18 @@ For these and/or other purposes and motivations, and without any expectation of 
     4. Affirmer understands and acknowledges that Creative Commons is not a party to this document and has no duty or obligation with respect to this CC0 or use of the Work.
 
 For more information, please see <https://creativecommons.org/publicdomain/zero/1.0>.
+
+## Asset attribution
+
+The following local SVGs were downloaded from the Simple Icons CDN, which serves the upstream Simple Icons project under CC0 1.0: `figma.svg`, `keras.svg`, `gradle.svg`, and `kubernetes.svg`.
+
+- Project: <https://github.com/simple-icons/simple-icons>
+- CDN source: <https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/>
+- Simple Icons legal disclaimer: <https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md>
+
+`stitch.svg` is a self-contained SVG wrapper around the official Google-hosted Stitch favicon, preserving the downloaded image without redrawing or inventing the mark:
+
+- Official Stitch page: <https://stitch.google.com/>
+- Official asset: <https://www.gstatic.com/labs-code/stitch/favicon-512x512.png>
+
+Google Stitch and the other named brands remain trademarks of their respective owners. This file records asset provenance; it does not grant trademark rights.
