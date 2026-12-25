@@ -4,8 +4,8 @@ import { usePortfolioShell } from '../cli/shell';
 import './masthead.css';
 
 const sections = [
-  ['Portfolio CLI / developer terminal', '#lab'], ['Work', '#work'],
-  ['About', '#about'], ['Skills', '#skills'], ['Awards', '#awards'], ['Contact', '#contact'],
+  ['Awards', '#awards'], ['Portfolio CLI / developer terminal', '#lab'], ['Work', '#work'],
+  ['About', '#about'], ['Skills', '#skills'], ['Contact', '#contact'],
 ];
 const items = [...sections,
   ['GitHub', 'https://github.com/Kartikey-varshney206'],
@@ -63,7 +63,7 @@ export default function Masthead() {
     <header className="mast"><div className="mast-row frame">
       <a href="#top" className="mast-brand" aria-label="Kartikey Varshney, back to top"><span className="mast-brand__mark" data-kv-destination="true">KV</span><span aria-hidden="true">.</span></a>
       <div className="mast-edition"><b>Engineering portfolio</b><span>Independent builds / 2026</span></div>
-      <nav aria-label="Main navigation">{sections.filter(([s]) => ['Work', 'About', 'Skills', 'Contact'].includes(s)).map(([s, id]) =>
+      <nav aria-label="Main navigation">{sections.filter(([s]) => ['Awards', 'Work', 'About', 'Skills', 'Contact'].includes(s)).map(([s, id]) =>
         <a key={id} href={id} aria-current={active === id ? 'location' : undefined}>{s}{s === 'Contact' && <ArrowUpRight size={12}/>}</a>
       )}</nav>
       <a className="mast-cli" href="#lab" onClick={cliLink} aria-label="Open portfolio CLI" aria-current={active === '#lab' ? 'location' : undefined}><Terminal size={14} aria-hidden="true"/> CLI</a>

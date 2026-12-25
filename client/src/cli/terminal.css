@@ -95,3 +95,7 @@
   .tty-submit { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0; color: var(--term-accent); font: inherit; }
   .tty-submit:disabled { visibility: hidden; }
 }
+
+/* Keep the interactive shell compact until the user chooses to expand it. */
+.tty{padding-block:30px 35px}.tty-screen{height:clamp(260px,33vh,370px)}
+@media(max-width:650px){.tty-screen{height:270px}.tty-expanded .tty-screen{height:clamp(420px,68svh,620px)}}

@@ -4,21 +4,22 @@ import { domains, evidenceProject, skillMatches, type SkillDomain } from "./skil
 import "./skills.css";
 import TechnologySnake from "./TechnologySnake";
 
-// Hardware leads the visual index without changing the stable CLI domain numbers.
-const displayDomains = [...domains.filter(domain => domain.id === "hardware-edge"),
-  ...domains.filter(domain => domain.id !== "hardware-edge")];
+// Display order prioritizes computing while preserving the stable `domains` array for CLI consumers.
+const displayOrder = ["ai-agents", "computer-vision", "full-stack", "android", "data", "xr", "hardware-edge"];
+const displayDomains = displayOrder.map(id => domains.find(domain => domain.id === id)).filter((domain): domain is SkillDomain => Boolean(domain));
 
 function Capability({ domain }: { domain: SkillDomain }) {
-  const featured = domain.id === "hardware-edge";
-  return <details className={`sk-domain${featured ? " sk-domain-featured" : ""}`} id={`skill-${domain.id}`} open={featured}>
+  const featured = domain.id === "ai-agents";
+  const hardware = domain.id === "hardware-edge";
+  return <details className={`sk-domain${featured ? " sk-domain-featured" : ""}`} id={`skill-${domain.id}`}>
     <summary>
       <span className="sk-domain-number" aria-hidden="true">{String(domains.indexOf(domain) + 1).padStart(2, "0")}</span>
       <div className="sk-domain-title">
-        {featured && <span className="sk-feature-label">FEATURED / BEYOND THE SCREEN</span>}
+        {featured && <span className="sk-feature-label">FEATURED / INTELLIGENT SYSTEMS</span>}
         <h3>{domain.label}</h3>
         <p>{domain.note}</p>
         <span className="sk-domain-tools">{domain.technologies.slice(0, 4).join(" · ")}</span>
-        {featured && <span className="sk-hardware-caption">Raspberry Pi 4: documented target · Arduino UNO Q: self-reported</span>}
+        {hardware && <span className="sk-hardware-caption">Raspberry Pi 4: documented target · Arduino UNO Q: self-reported</span>}
       </div>
       <span className="sk-expand" aria-hidden="true"><span className="sk-expand-word">DETAILS</span> <span className="sk-expand-symbol">+</span></span>
     </summary>
@@ -61,7 +62,7 @@ export default function Skills() {
     <div className="st-section-head"><span className="st-eyebrow">05 / CAPABILITIES & EVIDENCE</span><span className="st-eyebrow">SEVEN CONNECTED DOMAINS</span></div>
     <div className="sk-introduction">
       <h2 id="sk-heading">Skills, with<br /><em>something behind them.</em></h2>
-      <div className="sk-intro-note"><span className="sk-index-mark" aria-hidden="true">[ 07 ]</span><p>Native apps. Spatial interfaces. Intelligent systems. Hardware at the edge.</p><p className="sk-muted">A practical capability map, linked to documented project work—not proficiency scores. Open a domain for implementation detail, source links, and the limits of the evidence.</p></div>
+      <div className="sk-intro-note"><span className="sk-index-mark" aria-hidden="true">[ 01 ]</span><p>Intelligent systems. Vision. Native apps. Spatial interfaces. Hardware at the edge.</p><p className="sk-muted">A practical capability map, linked to documented project work—not proficiency scores. Open a domain for implementation detail, source links, and the limits of the evidence.</p></div>
     </div>
     <div className="sk-controls">
       <div className="sk-search"><label className="st-eyebrow" htmlFor="sk-search">FIND A CAPABILITY OR TOOL</label><input id="sk-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try CameraX, XR, Arduino UNO Q…" aria-controls="sk-results" aria-describedby="sk-results-count" /></div>
@@ -70,7 +71,7 @@ export default function Skills() {
         {displayDomains.map(domain => <button type="button" key={domain.id} aria-pressed={selected === domain.id} aria-controls="sk-results" onClick={() => { setSelected(domain.id); setQuery(""); }}>{domain.label}</button>)}
       </div>
     </div>
-    <div className="sk-results-meta"><p id="sk-results-count" role="status">{visible.length} of {domains.length} domains{selected !== "all" || query ? " · filtered view" : " · hardware & edge featured first"}</p>{(query || selected !== "all") && <button type="button" onClick={reset}>RESET VIEW ↗</button>}</div>
+    <div className="sk-results-meta"><p id="sk-results-count" role="status">{visible.length} of {domains.length} domains{selected !== "all" || query ? " · filtered view" : " · computing first · hardware last"}</p>{(query || selected !== "all") && <button type="button" onClick={reset}>RESET VIEW ↗</button>}</div>
     <div id="sk-results" className="sk-results">{visible.map(domain => <Capability key={domain.id} domain={domain} />)}
       {!visible.length && <div className="sk-empty"><h3>No matching capability.</h3><p>Try a domain or a tool such as Kotlin, vision, or Raspberry Pi.</p><button type="button" onClick={reset}>Show all domains ↗</button></div>}
     </div>

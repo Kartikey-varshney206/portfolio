@@ -2,10 +2,14 @@ import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Asterisk, Globe2 } from 'lucide-react';
 import FieldMark from './FieldMark';
 import './cover.css';
+import DocumentLinks from '../components/DocumentLinks';
+import { useRepositoryCount } from '../components/useRepositoryCount';
+import { honors } from './studioData';
 
 /** Scroll and fine-pointer parallax drive compositor-only transforms; native scrolling stays untouched. */
 export default function Cover() {
   const node = useRef<HTMLElement>(null);
+  const repositoryCount = useRepositoryCount();
 
   useEffect(() => {
     const el = node.current;
@@ -148,6 +152,7 @@ export default function Cover() {
         <p className="kv-role">Software developer <span>/</span> AI &amp; ML</p>
         <p className="kv-bio">I build software that works beyond the screen — from assistive vision to augmented reality.</p>
         <a href="#work" className="kv-work-link">Explore my work <ArrowDownRight size={15} /></a>
+        <DocumentLinks placement="start"/>
       </div>
 
       <div className="kv-field"><FieldMark /></div>
@@ -157,18 +162,18 @@ export default function Cover() {
       </div>
       <aside className="kv-metrics" aria-label="Engineering at a glance">
         {[
-          ['09', 'Hackathon', 'podiums'],
-          ['04', 'First-place', 'finishes'],
-          ['21', 'Public', 'repositories'],
+          [String(honors.length).padStart(2, '0'), 'Competition', 'honors'],
+          [String(honors.filter(honor => honor.rank === '1st' || honor.rank === 'Winner').length).padStart(2, '0'), 'Hackathon & ideathon', 'wins'],
+          [String(repositoryCount).padStart(2, '0'), 'Public', 'repositories'],
         ].map(([n, label, suffix], i) => (
-          <a key={n} className="kv-stat" href={i === 2 ? 'https://github.com/Kartikey-varshney206?tab=repositories' : '#awards'} target={i === 2 ? '_blank' : undefined} rel={i === 2 ? 'noreferrer' : undefined}>
+          <a key={label} className="kv-stat" href={i === 2 ? 'https://github.com/Kartikey-varshney206?tab=repositories' : '#awards'} target={i === 2 ? '_blank' : undefined} rel={i === 2 ? 'noreferrer' : undefined}>
             <strong>{n}</strong><span>{label}<br />{suffix}</span><ArrowUpRight className="kv-stat-arrow" size={12} />
           </a>
         ))}
       </aside>
       <div className="kv-colophon">
         <span><Globe2 size={14} /> Bengaluru, India</span>
-        <a href="#lab">Scroll to terminal <ArrowDown size={12} /></a>
+        <a href="#awards">Latest win &amp; honors <ArrowDown size={12} /></a>
       </div>
     </section>
   );

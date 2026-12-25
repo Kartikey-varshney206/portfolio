@@ -5,3 +5,5 @@
 .mast .mast-menu { margin-left:0; }
 @media(max-width:650px){ .mast .mast-cli { margin-left:auto; min-height:34px; } .mast .mast-menu { min-height:34px; } }
 @media(max-width:350px){ .mast-edition span { display:none; } .mast-edition { max-width:88px; } .mast-row { gap:8px; } }
+
+@media(max-width:1050px){.mast nav{display:none}.mast .mast-cli{margin-left:auto}}

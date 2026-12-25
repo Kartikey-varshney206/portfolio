@@ -2,8 +2,8 @@
   --ss-progress: 0;
   --ss-entry-opacity: 0;
   position: relative;
-  height: 640vh;
-  height: 640svh;
+  height: 200vh;
+  height: 200svh;
   color: var(--paper, #f4efe9);
   background: var(--ink, #0a0909);
 }
