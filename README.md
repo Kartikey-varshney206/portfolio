@@ -30,7 +30,7 @@ For a phone on the same Wi-Fi, use `pnpm dev:static` and open the Network URL sh
 
 - The portfolio cursor tracks the latest pointer position directly instead of trailing behind with a position spring. The ring/hover style stays; touch and reduced-motion users retain the native cursor.
 - Achievements move directly below the hero into a larger **Podium of fame** section, led by the reported **Tech Avishkar 3.0** hackathon win at **ATME College of Engineering, Mysuru**. Other honors remain in a compact expandable archive.
-- The first three highlighted hackathons keep their existing on-page sections. Other archive records, including **GenBLAZE**, open a compact envelope in a same-page overlay, not a browser tab. Opening an envelope lifts all of its photos into a slightly rotated stack and closes the flap underneath. Clicking the stack moves the front photo to the back in a continuous loop. There is no full-screen photo viewer, new-tab photo link, or image enlargement. Landscape and portrait pictures remain contained without cropping, color filters, or file recompression.
+- Every hackathon opens the same compact, envelope-only overlay over a softly blurred portfolio. No extra photo section is inserted below the second or third listing, and the overlay has no large event-title panel. Opening the envelope lifts all of its photos into a slightly rotated stack and closes the flap underneath. Clicking the stack moves the front photo to the back in a continuous loop. A separate **Zoom photo** control gently enlarges just the front photo, not the page, while keeping space around it. There is no full-screen photo viewer or new-tab photo link. Landscape and portrait pictures remain contained without cropping, color filters, or file recompression.
 - The duck game is removed. The separate making story is shortened from 640 to 200 viewport heights. Skills details and the build-method details start collapsed.
 - Computing, AI/ML, and software skills lead; hardware follows the computing domains. Requested ML and deep-learning methods are included as self-reported experience, separate from project evidence.
 - Education now lists **ATME College of Engineering** for B.E. CSE / AI-ML, **SSMRV PU College** for pre-university, and **Royal School** for school education. IBM and iHub IIT Roorkee / Intellipaat are separate certifications; Bengaluru Tech Week is volunteering.
@@ -56,9 +56,9 @@ client/public/achievements/atme-mysuru/
 
 Use `01-team.jpg`, `02-stage.png`, `03-award.webp`, etc. Any filename is supported; natural alphabetical order determines the card order. Supported types: JPG/JPEG, PNG, WEBP, AVIF, GIF. Each other achievement has its own folder under `client/public/achievements/`; see its README for the full folder map.
 
-Each achievement uses one envelope containing a photo stack that grows automatically: three photos produce three cards, and five, six, or more photos produce that many cards, without a source change. Click an open stack to move its front card behind the others; previous/next controls also cycle through every slot and wrap around. At least three slots are kept; when fewer real photos are supplied, the remaining cards honestly say **PHOTO NOT ADDED YET** rather than showing fake pictures. Clicking a photo shuffles the stack, never opens a tab or a larger image.
+Each achievement uses one envelope containing a photo stack that grows automatically: three photos produce three cards, and five, six, or more photos produce that many cards, without a source change. Click an open stack to move its front card behind the others; previous/next controls also cycle through every slot and wrap around. At least three slots are kept; when fewer real photos are supplied, the remaining cards honestly say **PHOTO NOT ADDED YET** rather than showing fake pictures. A single photo click shuffles; the separate **Zoom photo** button or **Z** shortcut gently enlarges the current real photo. Empty slots cannot be zoomed. There are no original-file links or browser-tab actions.
 
-The owner's uploaded Tech Avishkar 3.0 photograph is included under `atme-mysuru/`, unchanged. Other events keep empty slots until real photos are added. Reduced-motion users get the same rotated stack layout and cycling without the opening or shuffle animation. Archived-record overlays close with their close button, the backdrop, or Escape and return keyboard focus to the record that opened them.
+The owner's uploaded Tech Avishkar 3.0 photograph is included under `atme-mysuru/`, unchanged. Other events keep empty slots until real photos are added. Reduced-motion users get the same rotated stack layout, cycling, and modest zoom without animations. When zoomed, clicking outside the photo or pressing Escape first returns it to its original position without changing the photo order or closing the envelope. A second outside click or Escape closes the overlay; its close button always closes it immediately. Keyboard focus returns to the listing or envelope preview that opened it.
 
 ## Add résumé / CV files
 
@@ -101,7 +101,7 @@ The earlier Vercel Git reconnection was interrupted after disconnecting an unrel
 ## Source map
 
 ```text
-client/src/editorial/Awards.tsx       Podium, shuffled photo envelopes + archive overlays
+client/src/editorial/Awards.tsx       Podium, uniform envelope overlays, shuffle + modest zoom
 client/src/editorial/studioData.ts    Honors, education, certificates, volunteering
 client/src/editorial/Skills.tsx       Skill presentation and ordering
 client/src/editorial/skillData.ts     Skill content and evidence
