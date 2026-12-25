@@ -1,180 +1,115 @@
-# Kartikey Varshney — Developer Portfolio
+# Kartikey Varshney — Portfolio
 
-An animated black-and-crimson developer portfolio for [Kartikey Varshney](https://github.com/Kartikey-varshney206) built with **React 19, TypeScript, Vite 7, and Framer Motion**. It features a KV splash screen, layered 2.5D hero portrait, interactive **Portfolio CLI** (`kartikey@portfolio:~$`), curated 10-project archive, evidence-linked skills, a scroll-scrubbed Idea-to-Making story, a pointer-following technology constellation, and the vintage-style **First Commit** mini-game.
+This source builds on the merged GitHub `main` commit `73cbef48f9db4d9b1a05c432d751ee1f93cb3949` and includes the December 25 portfolio updates. The updates were reviewed locally and approved for GitHub on 25 December 2026, including the final Podium title-spacing correction.
 
-No backend, database, API keys, or login credentials are required to run this website.
+Built with React 19, TypeScript, Vite 7, and Framer Motion. No backend, account, database, or API key is needed. A public GitHub API request updates the repository count when available; an offline fallback is included.
 
----
+## Run on localhost
 
-## 1. Prerequisites
-
-Before running the site locally, make sure you have:
-
-- **Git** — [git-scm.com](https://git-scm.com/)
-- **Node.js 22.12+** — check with `node -v` (install from [nodejs.org](https://nodejs.org/))
-- **pnpm 10.x** (recommended) — enable with:
-  ```bash
-  corepack enable
-  ```
-  If `corepack` is unavailable, install `pnpm` globally via npm:
-  ```bash
-  npm install -g pnpm@10.18.0
-  ```
-
----
-
-## 2. Run on Localhost (Quick Start)
-
-Clone the repository, install dependencies, and start the Vite dev server:
+1. Extract the ZIP.
+2. Open a terminal in the extracted `kartikey-portfolio` folder, where `package.json` is located.
+3. Use Node.js **22.12+** and pnpm **10.x**.
 
 ```bash
-git clone https://github.com/Kartikey-varshney206/portfolio.git
-cd portfolio
-pnpm install
+npm install -g pnpm@10.18.0
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Once started, open your browser and go to:
+Open **http://localhost:3000**. Stop with `Ctrl+C`. Don't double-click `index.html` — ES modules require the local server.
 
-**http://localhost:3000**
-
-- Any edits you make inside `client/src/` will hot-reload automatically in the browser.
-- Press **`Ctrl + C`** in your terminal to stop the server.
-
-> **Using npm instead of pnpm?** You can also run `npm install` followed by `npm run dev`.
-
----
-
-## 3. Custom Port & Testing on Your Phone (LAN)
-
-By default, Vite runs strictly on port `3000` (`strictPort: true` in `vite.config.ts`).
-
-### Use a different port (if `3000` is busy)
-
-- **macOS / Linux / Git Bash:**
-  ```bash
-  PORT=5173 pnpm dev
-  ```
-- **Windows PowerShell:**
-  ```powershell
-  $env:PORT=5173; pnpm dev
-  ```
-- **Windows Command Prompt (CMD):**
-  ```cmd
-  set PORT=5173 && pnpm dev
-  ```
-
-Then open **http://localhost:5173** (or whichever port you chose).
-
-### Preview on your phone over the same Wi-Fi
+For a different port, use this cross-platform command:
 
 ```bash
-pnpm dev:static
+pnpm dev --port 5173
 ```
 
-This binds the dev server to `0.0.0.0` and prints a **Network** URL (for example, `http://192.168.1.42:3000`) that you can open from your phone or tablet on the same network.
+For a phone on the same Wi-Fi, use `pnpm dev:static` and open the Network URL shown in the terminal. Firewall permission may be needed on your computer.
 
----
+## What changed
 
-## 4. Production Build, Local Preview & Checks
+- The portfolio cursor tracks the latest pointer position directly instead of trailing behind with a position spring. The ring/hover style stays; touch and reduced-motion users retain the native cursor.
+- Achievements move directly below the hero into a larger **Podium of fame** section, led by the reported hackathon win at **ATME College of Engineering, Mysuru**. Other honors remain in a compact expandable archive.
+- Every achievement opens an accessible photo overlay with subtly tilted, brown-paper-backed photo cards. Landscape and portrait pictures are contained without cropping or photo color filters. Original files are not recompressed.
+- The duck game is removed. The separate making story is shortened from 640 to 200 viewport heights. Skills details and the build-method details start collapsed.
+- Computing, AI/ML, and software skills lead; hardware follows the computing domains. Requested ML and deep-learning methods are included as self-reported experience, separate from project evidence.
+- Education now lists **ATME College of Engineering** for B.E. CSE / AI-ML, **SSMRV PU College** for pre-university, and **Royal School** for school education. IBM and iHub IIT Roorkee / Intellipaat are separate certifications; Bengaluru Tech Week is volunteering.
+- Both the hero and contact section contain résumé and CV links driven by drop-in files.
+- Public GitHub repository count fallback is **27**, checked 25 December 2026, including forks. Live count is attempted on each page load without any credentials. Curated project count stays separate.
 
-Use these commands from the project root:
+### Latest review follow-up
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Starts the development server at `http://localhost:3000` |
-| `pnpm dev:static` | Starts the dev server exposed to your local network (`0.0.0.0`) |
-| `pnpm build` | Builds the optimized static production bundle into `dist/public` |
-| `pnpm preview` | Serves the built `dist/public` bundle locally at `http://localhost:3000` |
-| `pnpm check` | Runs TypeScript type-checking (`tsc --noEmit`) |
-| `pnpm test:cli` | Runs all 30 automated unit tests for the Portfolio CLI |
+- The Podium of fame heading uses the display font's native weight, positive letter spacing, normal italic tracking, and a more generous line height so its characters and lines do not overlap on desktop or mobile.
+- The bottom of the Podium of fame now shows data-driven totals: **4 first places, 3 second places, 2 third places, and 1 Top 5 finish**. The latest ATME Mysuru **Winner** is shown separately rather than silently assigning an unconfirmed numbered rank. All totals update from the honors data.
+- Tools, in orbit uses the requested marks: HTML, CSS, JavaScript, TypeScript, Python, Java, C++, C, Kotlin, Stitch, Figma, Docker, ElevenLabs, MongoDB, Databricks, TensorFlow, Keras, Gradle, Neo4j, Kubernetes, Raspberry Pi, and Arduino. “Sensorflow” and “Karas” are interpreted as TensorFlow and Keras.
+- Idle marks float on varied paths. After following the pointer, they ease slowly back to their scattered positions, without a line trace. Reduced-motion users retain a still layout.
 
-To test the exact production build locally:
+The precise official name/date/prize details of the new Mysuru event were not supplied, so the card uses a descriptive title and `Winner` rather than inventing a first-place rank or exact date. Royal School's exact grade range was also not specified. The undergraduate date range is preserved from the previous portfolio.
+
+## Add achievement photos — no source changes required
+
+Put your photos in:
+
+```text
+client/public/achievements/atme-mysuru/
+```
+
+Use `01-team.jpg`, `02-stage.png`, `03-award.webp`, etc. Any filename is supported; natural alphabetical order determines the card order. Supported types: JPG/JPEG, PNG, WEBP, AVIF, GIF. Each other achievement has its own folder under `client/public/achievements/`; see its README for the full folder map.
+
+The photo overlay shows at least three paper slots. If no photos or only one/two photos are supplied, empty slots are honestly labeled rather than filled with fake pictures. All supplied photos beyond three are also shown. Click a real photo to view its original file.
+
+No photos were supplied with these changes, so the review package deliberately contains no fabricated event photos.
+
+## Add résumé / CV files
+
+```text
+client/public/documents/resume/Kartikey-Resume.pdf
+client/public/documents/cv/Kartikey-CV.pdf
+```
+
+PDF, DOC, DOCX are supported; filenames can differ from these examples. For multiple files, the first in natural alphabetical order is the main link, with the others under `+N`. See `client/public/documents/README.md`.
+
+The site does not fabricate a résumé. Until documents exist, the buttons open a 'not added yet' message instead of a broken download.
+
+## How automatic folder updates work
+
+During `pnpm dev`, adding/removing/changing files in these folders triggers a page reload. A Vite plugin regenerates `portfolio-media.json` automatically. If your operating system's watcher misses a change, restart `pnpm dev`.
+
+During a production build, the same plugin writes the media index and Vite copies original files unchanged. To update a deployed static website, add your files to the project and **rebuild/redeploy**. The deployed website cannot read files from your laptop, and this package does not implement a browser upload backend. Public asset folders are public — don't include private documents or sensitive image metadata.
+
+## Checks and production preview
 
 ```bash
+pnpm check
+pnpm test
 pnpm build
 pnpm preview
 ```
 
----
+`pnpm test:cli` runs the CLI tests plus podium-total regressions. `pnpm test:media` covers automatic folder indexing, supported formats, filename escaping/order, late-added files, original-byte preservation, and build output.
 
-## 5. Deploying Online (Optional)
+Production output: `dist/public`. `pnpm preview` serves that output on http://localhost:3000 (stop the dev server first), or use `pnpm preview --port 4173`.
 
-Because the site compiles to a pure static bundle in `dist/public`, you can host it for free on **Vercel**, **Netlify**, or **Cloudflare Pages** directly from this GitHub repository:
+## GitHub and deployment
 
-- **Framework Preset:** Vite
-- **Build Command:** `pnpm build`
-- **Output Directory:** `dist/public`
-- **Node.js Version:** `22`
+The reviewed changes were approved for GitHub after the title-spacing fix. The existing GitHub Pages workflow builds and publishes pushes to `main`; it uses the `/portfolio/` base path. A downloaded source ZIP does not push or publish anything automatically.
 
-### GitHub Pages
+For Vercel later: Framework **Vite**, build **pnpm build**, output **dist/public**, repository root, Node **22+**. Root base path `/` is the default. Keep `VITE_BASE` unset for Vercel. GitHub Pages uses `VITE_BASE=/portfolio/` through the existing workflow.
 
-The repository includes `.github/workflows/pages.yml`. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow builds on pushes to `main`, sets Vite's project base to `/portfolio/`, and publishes `dist/public` at [kartikey-varshney206.github.io/portfolio](https://kartikey-varshney206.github.io/portfolio/).
+The earlier Vercel Git reconnection was interrupted after disconnecting an unrelated repository. This package does not claim the existing Vercel project is connected or updated. Check its Git source and production branch before a later deployment. No Vercel settings were changed while producing these updates.
 
----
-
-## 6. Troubleshooting Localhost
-
-- **`Port 3000 is already in use`:** Another local app is using port `3000`. Run on a different port (e.g. `PORT=4000 pnpm dev` on macOS/Linux or `$env:PORT=4000; pnpm dev` in PowerShell).
-- **`pnpm: command not found`:** Run `corepack enable` or `npm install -g pnpm@10.18.0`, then reopen your terminal.
-- **Node version errors:** Run `node -v`. If it is below `22.12.0`, upgrade Node.js to LTS 22+ and re-run `pnpm install`.
-- **Blank page after opening `dist/public/index.html` directly via `file://`:** Modern ES modules require an HTTP server. Always use `pnpm dev` or `pnpm preview` instead of double-clicking `index.html`.
-
----
-
-## 7. Portfolio CLI Commands
-
-Directly below the hero section is an interactive terminal (`kartikey@portfolio:~$`) with concise summary-and-stack responses, borderless native typing caret, command history (`↑` / `↓`), and `Tab` completion. Commands are case-insensitive and the `Kartikey` prefix is optional:
+## Source map
 
 ```text
-projects                     # List all 10 projects
-projects vsense              # Concise summary + tech stack for VSense
-Kartikey projects this       # Inspect the currently selected project
-this stack                   # Stack only (also: pipeline, languages, rating, credits)
-Kartikey skills              # List all 7 skill domains and stacks
-Kartikey skills XR           # Inspect a specific skill or hardware item (e.g. Arduino UNO Q)
-Kartikey about               # Concise bio and education
-more about that              # Follow up on the current project or profile topic
-search Kotlin                # Search projects and skills by keyword
-pwd / ls / cd / cat          # Browse the virtual portfolio tree (e.g. cd projects/vsense)
-clear / history / help       # Session controls
+client/src/editorial/Awards.tsx       Podium + achievement photo overlays
+client/src/editorial/studioData.ts    Honors, education, certificates, volunteering
+client/src/editorial/Skills.tsx       Skill presentation and ordering
+client/src/editorial/skillData.ts     Skill content and evidence
+client/src/components/DocumentLinks.tsx   Résumé / CV links
+client/src/components/usePortfolioMedia.ts   Media index reader
+scripts/portfolio-media.mjs           Automatic localhost/build media discovery
+client/public/achievements/           Original event photo folders
+client/public/documents/              Résumé / CV folders
 ```
 
-Everything in the CLI runs locally in memory in the browser; no commands are sent to a server or executed on your computer.
-
----
-
-## 8. Project Structure (Where to Edit Content)
-
-```text
-.github/workflows/pages.yml                 # GitHub Pages build and deployment
-client/
-├── index.html                           # Page metadata and root mount
-├── public/
-│   ├── images/                          # Hero portrait WebPs & project cover art
-│   ├── fonts/                           # Self-hosted Anton, Manrope, Caveat, Plex Mono
-│   └── tech-icons/                      # Local technology marks and icon license
-└── src/
-    ├── App.tsx                          # Main layout and deployment-base route
-    ├── index.css                        # Theme tokens, typography & reduced motion
-    ├── cli/
-    │   ├── engine.ts                    # Concise CLI command interpreter
-    │   ├── PortfolioTerminal.tsx        # Terminal UI & keyboard interactions
-    │   └── terminal.css                 # Centered 72vw terminal styling & caret rules
-    ├── data/
-    │   ├── portfolioData.ts             # Profile name, email & social links
-    │   ├── projects.ts                  # 10-project catalog, pinned top 3 & README sorting
-    │   └── readmeReviews.ts             # README evidence scores & rationales
-    └── editorial/
-        ├── Cover.tsx & cover.css        # Hero 2.5D portrait parallax & depth layers
-        ├── Work.tsx & work.css          # Selected work cards, archive & dossier modal
-        ├── Skills.tsx & skillData.ts    # Evidence-linked skills and technology constellation
-        ├── ScrollStory.tsx              # Scroll-scrubbed Idea → Making sequence
-        ├── SplashScreen.tsx              # KV splash and intro dismissal
-        ├── RetroGame.tsx                 # First Commit vintage mini-game
-        ├── Studio.tsx & studioData.ts   # About, story, skills, game, honors & contact
-        ├── Masthead.tsx                 # Top bar & Ctrl+K / Cmd+K quick index
-        └── useScrollMaterialize.ts      # Blur-to-crisp scroll reveal effect
-tests/
-└── portfolio-cli.test.mjs               # Automated CLI unit tests
-```
+The terminal is a client-only portfolio interface, not a real shell. It never executes commands on your computer. The contact form opens your email app; it doesn't send or store messages on a server.
