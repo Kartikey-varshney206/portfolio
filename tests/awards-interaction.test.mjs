@@ -16,7 +16,7 @@ test('the latest achievement stays inline while other listings share one accessi
   const inlineFeature = component.slice(component.indexOf('className="aw-feature-note"'), component.indexOf('</article>'));
   assert.match(inlineFeature, /<EnvelopeReveal/);
   assert.match(inlineFeature, /isOpen=\{latestEnvelopeOpen\}/);
-  assert.match(inlineFeature, /zoomMode="inline"/);
+  assert.match(inlineFeature, /envelopePlacement="inline"/);
   assert.match(component, /if \(honor\.id === latest\?\.id\)\s*\{[\s\S]*?setLatestEnvelopeOpen[\s\S]*?return;/);
   assert.match(component, /selected\s*&&/);
   assert.match(component, /<EnvelopeDialog(?:\s|>)/);
@@ -54,25 +54,30 @@ test('opening and shuffling have separate animation phases and timers are cleare
   assert.match(component, /clearTimeout\(revealTimerRef\.current\)/);
 });
 
-test('inline photo zoom has a separate accessible control and remains modest', () => {
+test('every achievement shares one accessible large photo Zoom component', () => {
   assert.match(component, /Zoom photo/);
   assert.match(component, /aria-pressed/);
   assert.match(component, /data-zoomed/);
-  const factors = [...styles.matchAll(/scale\((1\.\d+)\)/g)].map(match => Number(match[1]));
-  assert.ok(factors.some(scale => scale >= 1.05 && scale <= 1.25), 'photo zoom should be a modest enlargement');
+  assert.match(component, /function PhotoZoomDialog/);
+  assert.equal([...component.matchAll(/<PhotoZoomDialog(?:\s|>)/g)].length, 1);
+  assert.match(component, /isZoomed && frontPath/);
+  assert.doesNotMatch(component, /zoomMode/);
+  assert.doesNotMatch(styles, /scale\(1\.16\)/);
 });
 
-test('popup zoom is a centered 75%-viewport photo view, not a page transform', () => {
-  assert.match(component, /zoomMode === "viewport" && isZoomed && frontPath/);
+test('the actual zoomed photo is 75vw wide without fixed-height shrinking', () => {
   assert.match(component, /className="aw-large-photo"/);
-  assert.match(component, /data-zoom-mode="viewport"/);
-  assert.match(styles, /\.aw-large-photo\s*\{[^}]*position:fixed[^}]*left:50%[^}]*top:50%[^}]*width:75vw[^}]*height:75dvh[^}]*translate\(-50%,-50%\)/);
-  assert.match(styles, /\.aw-large-photo-image img\s*\{[^}]*object-fit:contain/);
+  assert.match(component, /data-zoom-view="viewport"/);
+  assert.match(styles, /\.aw-large-photo-image img\s*\{[^}]*width:75vw[^}]*height:auto[^}]*max-height:none[^}]*object-fit:contain/);
+  assert.match(styles, /\.aw-photo-zoom-dialog\s*\{[^}]*overflow:auto/);
+  assert.doesNotMatch(styles, /75d?vh/);
 });
 
-test('zoomed outside clicks are handled before overlay dismissal', () => {
-  assert.match(component, /onClickCapture/);
-  assert.match(component, /getBoundingClientRect\(\)/);
+test('zoom reset isolates its native dialog from the underlying envelope', () => {
+  assert.match(component, /data-aw-native-zoom-dialog="true"/);
   assert.match(component, /stopPropagation\(\)/);
   assert.match(component, /onCancel/);
+  assert.match(component, /event\.target === event\.currentTarget\) onReset\(\)/);
+  assert.match(component, /lockAchievementScroll\(\)/);
+  assert.match(component, /achievementScrollLocks === 0/);
 });
